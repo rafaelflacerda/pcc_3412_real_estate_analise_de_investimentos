@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Edit(/00_documentacao_calculadora/**)",
+      "Edit(/02_arquivos_calculadora/**)",
+      "Edit(/03_materiais_de_aula/**)",
+      "Edit(/04_provas_antigas/**)",
+      "Edit(/.claude/**)",
+      "Edit(/CLAUDE.md)",
+      "Bash(sudo *)"
+    ],
+    "ask": [
+      "Bash(rm *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false
+  }
+}

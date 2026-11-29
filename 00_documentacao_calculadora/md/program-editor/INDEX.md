@@ -1,0 +1,19 @@
+# TI-Nspire Program Editor Guidebook: índice
+
+Uma linha por trecho, na ordem do manual. PDF: `TI-Nspire_Program_Editor_Guidebook_EN.pdf`.
+
+| Arquivo | Caminho de títulos | Páginas | Palavras-chave |
+|---|---|---|---|
+| [00-capa-e-sumario.md](00-capa-e-sumario.md) | Capa, informações e sumário | 1–3 | Capa, informações e sumário, www.lua.org, license.html, physics.net |
+| [getting-started-with-the-program-editor.md](getting-started-with-the-program-editor.md) | Getting Started with the Program Editor | 4–5 | Getting Started with the Program Editor, Insert > Program Editor > New, cube(), [doc] |
+| [defining-a-program-or-function.md](defining-a-program-or-function.md) | Getting Started with the Program Editor > Defining a Program or Function + Viewing a Program or Function + Opening a Function or Program for Editing + Importing a Program from a Library + Creating a Copy of a Function or Program + Renaming a Program or Function + Changing the Library Access Level + Finding Text + Finding and Replacing Text + Closing the Current Function or Program | 5–11 | Defining a Program or Function, Viewing a Program or Function, Opening a Function or Program for Editing, Importing a Program from a Library, Creating a Copy of a Function or Program, Renaming a Program or Function, Changing the Library Access Level, Finding Text, Finding and Replacing Text, Closing the Current Function or Program, Program Editor > New, Insert > Program Editor > New |
+| [running-programs-and-evaluating-functions.md](running-programs-and-evaluating-functions.md) | Getting Started with the Program Editor > Running Programs and Evaluating Functions | 11–14 | Running Programs and Evaluating Functions, Store > Run, prgm1(), func1(), [menu], [ctrl], [enter], [shift], [home/on] |
+| [getting-values-into-a-program.md](getting-values-into-a-program.md) | Getting Started with the Program Editor > Getting Values into a Program | 14–17 | Getting Values into a Program, calculatearea() |
+| [displaying-information-from-a-function-or-program.md](displaying-information-from-a-function-or-program.md) | Getting Started with the Program Editor > Displaying Information from a Function or Program | 17–19 | Displaying Information from a Function or Program, prgm2(), sample() |
+| [using-local-variables.md](using-local-variables.md) | Getting Started with the Program Editor > Using Local Variables | 19–21 | Using Local Variables, loop_prog() |
+| [differences-between-functions-and-programs.md](differences-between-functions-and-programs.md) | Getting Started with the Program Editor > Differences Between Functions and Programs | 21–22 | Differences Between Functions and Programs |
+| [calling-one-program-from-another.md](calling-one-program-from-another.md) | Getting Started with the Program Editor > Calling One Program from Another + Controlling the Flow of a Function or Program | 22–23 | Calling One Program from Another, Controlling the Flow of a Function or Program, subtest1() |
+| [using-if-lbl-and-goto-to-control-program-flow.md](using-if-lbl-and-goto-to-control-program-flow.md) | Getting Started with the Program Editor > Using If, Lbl, and Goto to Control Program Flow | 23–26 | Using If, Lbl, and Goto to Control Program Flow, number was > 5 |
+| [using-loops-to-repeat-a-group-of-commands.md](using-loops-to-repeat-a-group-of-commands.md) | Getting Started with the Program Editor > Using Loops to Repeat a Group of Commands + Changing Mode Settings | 26–30 | Using Loops to Repeat a Group of Commands, Changing Mode Settings, setMode() |
+| [debugging-programs-and-handling-errors.md](debugging-programs-and-handling-errors.md) | Getting Started with the Program Editor > Debugging Programs and Handling Errors | 30–31 | Debugging Programs and Handling Errors, [home/on], [enter] |
+| [general-information.md](general-information.md) | General Information | 32 | General Information |
