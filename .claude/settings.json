@@ -11,7 +11,9 @@
       "Bash(sudo *)"
     ],
     "ask": [
-      "Bash(rm *)"
+      "Bash(rm *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
     ]
   },
   "sandbox": {

@@ -1,40 +1,37 @@
----
-paths:
-  - "src/lua/**"
----
-
 # Regras Lua (Script Editor da TI-Nspire)
 
-- O fonte fica em `src/lua/*.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide).
+Comportamentos marcados como confirmados vieram de testes no projeto anterior (novembro de 2026).
+
+- O fonte fica em `01_claude_code/02_scripts_lua/<bloco>.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide).
 - No Mac, o software da TI roda via Rosetta 2.
-- Erros e `print()` aparecem no Console do Tools Panel do Script Editor (Writing Lua Scripts, Using the Tools Panel, p. 5; Editing Scripts, p. 7). Quando algo falhar, peça ao usuário uma captura de tela do Console: copiar o Console não funcionou no Student Software (cartão da tarefa 04, 2026-11-24), e os manuais não dizem como copiar.
-- Fora do Script Editor, as chamadas de `print` são ignoradas (Lua API, 1.1, nota 2, p. 17, `docs/md/lua-api/1.3-string-library.md`). No aparelho, só a tela mostra resultado: mostre na tela tudo o que for preciso para diagnosticar.
-- **Fonte Lua em ASCII puro:** inclusive comentários e mensagens (sem acentos), final de linha LF, sem BOM e sem tabulações. Caracteres fora do ASCII vão com `string.uchar(...)`, que aceita um ou mais números Unicode e devolve a string UTF-8 (Lua API, 15.2 uchar, p. 60; Writing Lua Scripts, p. 6 recomenda `string.uchar`). Se a fonte da calculadora tem os glifos acentuados é hipótese (V8 da spec 04).
+- Erros e `print()` aparecem no Console do Tools Panel do Script Editor (Writing Lua Scripts, Using the Tools Panel, p. 5; Editing Scripts, p. 7). Quando algo falhar, peça ao usuário uma captura de tela do Console: copiar o Console não funcionou no Student Software (projeto anterior, 2026-11-24), e os manuais não dizem como copiar.
+- Fora do Script Editor, as chamadas de `print` são ignoradas (Lua API, 1.1, nota 2, p. 17, `00_documentacao_calculadora/md/lua-api/1.3-string-library.md`). No aparelho, só a tela mostra resultado: mostre na tela tudo o que for preciso para diagnosticar.
+- **Fonte Lua em ASCII puro:** inclusive comentários e mensagens (sem acentos), final de linha LF, sem BOM e sem tabulações. Caracteres fora do ASCII vão com `string.uchar(...)`, que aceita um ou mais números Unicode e devolve a string UTF-8 (Lua API, 15.2 uchar, p. 60; Writing Lua Scripts, p. 6 recomenda `string.uchar`). Se a fonte da calculadora tem os glifos acentuados é hipótese. Neste projeto, textos na tela ficam sem acento.
 - O script roda na calculadora, mas não pode ser visto nem editado nela. Toda correção passa pelo computador.
 - Defina `platform.apiLevel` na primeira linha, com um valor confirmado na documentação (Lua API Reference, seção apiLevel).
 - `math.eval` não está disponível durante a inicialização do script: só o chame dentro de eventos, por exemplo `on.enterKey`.
 - Ao montar expressões com números, troque o "e" da notação científica por `string.uchar(0xF000)` (Lua API Reference, Listing 12.1).
 - Sempre trate o retorno de `math.eval`: em caso de erro ele devolve `nil` e um código. Mostre uma mensagem na tela.
-- Chamar a biblioteca por `math.eval("esg\\nome(...)")` funciona no Student Software, e a lista do TI-Basic volta como tabela Lua de números: `esg\\tr(...)` devolveu 36 números (cartão da tarefa 04, validado no Student Software em 2026-11-24). **Pendente no aparelho** (parte D do cartão).
-- Comportamento confirmado no Student Software pelo cartão da tarefa 04 (2026-11-24), pendente no aparelho:
+- Chamar uma função de biblioteca por `math.eval("biblioteca\\nome(...)")` funciona no Student Software, e a lista devolvida pelo TI-Basic volta como tabela Lua de números (uma função devolveu 36 números; projeto anterior, 2026-11-24). **Pendente no aparelho.** Neste projeto: `math.eval("pcc3412\\nome(...)")`.
+- Comportamento confirmado no Student Software (projeto anterior, 2026-11-24), pendente no aparelho:
   - a colagem multilinha no Script Editor preserva as quebras de linha (408 linhas coladas, Set Script sem erro);
   - um número com o "e" trocado por `string.uchar(0xF000)` é aceito pelo `math.eval` (`1e-05*2` deu `2e-05`);
-  - um objeto inexistente na biblioteca (`esg\\naoexiste(1)`) faz o `math.eval` devolver `nil` e o código 1200;
+  - um objeto inexistente na biblioteca (`biblioteca\\naoexiste(1)`) faz o `math.eval` devolver `nil` e o código 1200;
   - a tecla Enter do Mac dispara o evento de Enter do script.
-- Comportamento confirmado no Student Software pelo cartão da tarefa 05 (2026-11-24), pendente no aparelho:
+- Comportamento confirmado no Student Software (projeto anterior, 2026-11-24), pendente no aparelho:
   - Tab, Shift+Tab e as setas chegam ao script (com `on.backtabKey` e `on.backTabKey` definidos, não se sabe qual dos dois foi chamado);
   - `on.charIn` recebe a letra `p`;
   - com Caps Lock ligado, a letra chega maiúscula (`P`);
-  - a tecla de apagar do Mac não disparou o apagar do último caractere (`on.backspaceKey` no `painel_esg`). A causa está em aberto.
+  - a tecla de apagar do Mac não disparou o apagar do último caractere pelo `on.backspaceKey`. A causa está em aberto.
 - Redesenho: altere o estado e chame `platform.window:invalidate()`; sem argumentos, ele redesenha a janela inteira (Lua API, 14.7.2, p. 57–58). Desenhe somente dentro de `on.paint(gc)`, e sempre a tela toda, porque o sistema pode juntar regiões (14.7.2, p. 58; 8.33 paint, p. 42).
 - Texto: `gc:setFont(family, style, size)`, com família "sansserif" ou "serif", estilo "r", "b", "i" ou "bi" e, no CX, tamanhos 7, 9, 10, 11, 12 ou 24 (Lua API, 9.14, p. 47). No software do computador vale qualquer tamanho do sistema, então a medida de uma fonte no Student Software pode não ser a do aparelho: confirme as medidas no aparelho. `gc:drawString("text", x, y [,vertalignment])`, que sem alinhamento usa "top" e devolve o x logo depois do texto (9.7, p. 46). `gc:getStringHeight("text")` mede com a fonte do último `setFont` (9.11, p. 47).
 - Recorte: `gc:clipRect("set", x, y, width, height)` recorta os desenhos seguintes, e `gc:clipRect("reset")` volta à janela inteira. O "intersect" foi removido no nível '2.0'. Chame "reset" logo depois do último desenho recortado, para não deixar recorte pendente (Lua API, 9.1, p. 45).
-- Desenho do `painel_esg`: só `fillRect`, `drawString`, `setFont`, `getStringWidth`, `getStringHeight`, `clipRect` e `setColorRGB` (três argumentos). Ficam de fora `drawRect`, `setPen`, os arcos, as imagens e o `platform.window:setBackgroundColor`. O manual não dá a espessura da pena em pixels nem a extensão do `drawRect`, e a semântica do último ângulo dos arcos é ambígua (Lua API, 9.2, 9.8 e 9.15; `specs/04-acabamento-painel.md`, seção 3). O fundo é um `fillRect` da janela inteira, e os cantos das caixas são recortes de 1 pixel feitos com `fillRect`.
-- Cores e retângulos: `gc:setColorRGB(red, green, blue)`, com componentes de 0 a 255, é de nível '1.0'. A forma `gc:setColorRGB(0xRRGGBB)` é de nível '2.0', mas o texto do manual a descreve como "blue + 255 * (green + 255 * red)", que não é 0xRRGGBB. Prefira a forma de três argumentos (Lua API, 9.13, p. 47). `gc:fillRect(x, y, width, height)` preenche com a cor atual, com largura e altura ≥ 0 (9.10, p. 47). `gc:getStringWidth("text")` mede com a fonte do último `setFont` (9.12, p. 47).
+- Desenho: use só `fillRect`, `drawString`, `setFont`, `getStringWidth`, `getStringHeight`, `clipRect` e `setColorRGB` (três argumentos). Ficam de fora `drawRect`, `setPen`, os arcos, as imagens e o `platform.window:setBackgroundColor`. O manual não dá a espessura da pena em pixels nem a extensão do `drawRect`, e a semântica do último ângulo dos arcos é ambígua (Lua API, 9.2, 9.8 e 9.15). O fundo é um `fillRect` da janela inteira, e os contornos das caixas também são feitos com `fillRect`.
+- Cores e retângulos: `gc:setColorRGB(red, green, blue)`, com componentes de 0 a 255, é de nível '1.0'. A forma `gc:setColorRGB(0xRRGGBB)` é de nível '2.0', mas o texto do manual a descreve como "blue + 255 * (green + 255 * red)", que não é 0xRRGGBB. Use a forma de três argumentos (Lua API, 9.13, p. 47), com as cores de `01_claude_code/01_specs_lua/01_cores_dracula.md`. `gc:fillRect(x, y, width, height)` preenche com a cor atual, com largura e altura ≥ 0 (9.10, p. 47). `gc:getStringWidth("text")` mede com a fonte do último `setFont` (9.12, p. 47).
 - Teclas (Lua API, cap. 8; todos de nível '1.0'):
   - `on.charIn(char)` recebe letra, dígito ou outro caractere, normalmente uma string de 1 byte, mas pode ter mais (UTF-8, ou "sin" das teclas de atalho) (8.7, p. 37);
   - `on.arrowKey(key)` recebe "up", "down", "left" ou "right" e **não é chamado** para a seta que tiver tratador específico (`on.arrowUp` etc.) (8.3, p. 36–37);
-  - `on.backspaceKey()` atende ao Backspace do computador e à tecla Del do aparelho; `on.deleteKey()` é só o Delete do computador; `on.clearKey()` é a tecla Clear do aparelho (8.8, p. 37; 8.18, p. 39; 8.10, p. 38). No aparelho, Clear = `[ctrl] [del]` e Caps Lock = `[ctrl] [shift]` (Handheld Guidebook, Using Keyboard Shortcuts, p. 16). Qual evento o ⌫ do Mac dispara (`backspaceKey`, `deleteKey` ou `charIn` de byte 8 ou 127) não está no manual: é a hipótese V7 da spec 04, e o `painel_esg` trata as três;
+  - `on.backspaceKey()` atende ao Backspace do computador e à tecla Del do aparelho; `on.deleteKey()` é só o Delete do computador; `on.clearKey()` é a tecla Clear do aparelho (8.8, p. 37; 8.18, p. 39; 8.10, p. 38). No aparelho, Clear = `[ctrl] [del]` e Caps Lock = `[ctrl] [shift]` (Handheld Guidebook, Using Keyboard Shortcuts, p. 16). Qual evento o ⌫ do Mac dispara (`backspaceKey`, `deleteKey` ou `charIn` de byte 8 ou 127) não está no manual: trate as três;
   - Shift+Tab: o título da seção 8.9 é "backTabKey", mas o código mostrado é `on.backtabKey()` (p. 37). Qual grafia o sistema chama não está no manual: defina as duas;
   - `on.tabKey()`, `on.enterKey()` e `on.returnKey()` (Return do aparelho) (8.42, p. 44; 8.20, p. 39; 8.38, p. 43);
   - no aparelho, `[shift] [tab]` também "Moves focus backward within page" (Handheld Guidebook, Using Keyboard Shortcuts, p. 18–19). Se o script recebe essa tecla é hipótese.
@@ -44,16 +41,10 @@ paths:
 - Tempo: `timer.getMilliSecCounter()` devolve milissegundos e volta a zero depois de 2^32 ms (Lua API, 16.1, p. 62).
 - Lua padrão: o manual remete ao Lua 5.1 Reference Manual. `pcall`, `tostring`, `type`, `string.byte`, `string.find`, `string.format`, `string.gsub`, `string.len`, `string.sub`, `table.concat`, `math.floor` e `math.max` estão disponíveis (Lua API, cap. 1, p. 17–18). As bibliotecas `io`, `os`, `file` e `debug` não estão (1.6, p. 18).
 - Página Handheld: 320 × 217 pixels; para ver no software, Document Preview → Handheld (Student Software, Setting Page Size and Document Preview, p. 50). Que a janela do script ocupe a página toda é hipótese.
-- **Medida no Student Software, não texto do manual** (cartão da tarefa 06, visualização Handheld, 2026-11-24; pendente no aparelho, hipótese N4 da spec 04):
+- **Medida no Student Software, não texto do manual** (projeto anterior, visualização Handheld, 2026-11-24; pendente no aparelho):
   - a janela do script tem 318 × 212 (`platform.window:width()` e `:height()`), não os 320 × 217 da página;
   - `gc:getStringHeight("Ag")` dá 13, 17, 19 e 21 nas fontes sansserif 7, 9, 10 e 11. A altura devolvida é bem maior que a da letra, e posicionar o texto pelo topo com essas alturas deixou os textos baixos e cortados;
-  - com `drawString` em y e alinhamento `"top"`, as maiúsculas e os dígitos começam em y + 3, y + 5 e y + 6 e a primeira linha abaixo deles (a base) fica em y + 10, y + 13 e y + 15, nas fontes "r" 7, "r" 9 e "b" 10 (medida do arquiteto nas capturas; hipóteses N1 e N2). As pernas (g, p, q, y, vírgula, parênteses) descem até 3 px abaixo da base.
-- **Regra do texto pela base** (spec 04, seção 3, Revisão 1): no `painel_esg`, nenhum texto é posicionado pelo topo. Toda chamada passa pela função `texto(gc, s, x, yb)`, a única com `gc:drawString(`, que desenha em `yb` − recuo com `"top"`; a função `fonte(gc, estilo, tam)` é quem chama `gc:setFont` e guarda o recuo do tamanho (só 7, 9 e 10 no desenho). A linha de diagnóstico mede as fontes com `gc:setFont` direto e volta à fonte 7 por `fonte`.
-- **Regra das ferramentas do `painel_esg`** (spec 09, tarefa 13):
-  - o painel tem duas ferramentas, Rede e Singularidade, escolhidas pela variável `ferr` ("REDE" ou "SING"); a tecla `t` troca a ferramenta em qualquer tela, sem apagar campos nem resultados;
-  - uma ferramenta nova não altera a outra. Estado, tabelas e funções dela têm prefixo próprio (`s` na Singularidade), e os desenhos reusam as funções de desenho existentes (`ret`, `caixa`, `fonte`, `texto`, `textoRecortado`, `textoDir`, `colunas`, `grupo`, `cor`), sem nova chamada de `gc:drawString(` ou `gc:setFont(`;
-  - os tratadores `on.*` só despacham por `ferr`: `stecla(...)` na Singularidade e `tecla(...)` na Rede. A `stecla` também grava o evento em `ultimo`;
-  - as funções e tabelas da Rede listadas na seção 12 da spec 09 estão congeladas: `tests/test_painel_sing.py` guarda o hash do texto delas no commit 20c66d6 e falha se alguma mudar;
-  - o fonte tem exatamente duas linhas com `math.eval`, ambas na forma `pcall(math.eval, expr)`: uma na `calcular` (`esg\\tr`) e outra na `scalcular` (`esg\\sing`).
+  - com `drawString` em y e alinhamento `"top"`, as maiúsculas e os dígitos começam em y + 3, y + 5 e y + 6 e a primeira linha abaixo deles (a base) fica em y + 10, y + 13 e y + 15, nas fontes "r" 7, "r" 9 e "b" 10 (medida nas capturas de tela). As pernas (g, p, q, y, vírgula, parênteses) descem até 3 px abaixo da base.
+- **Texto pela base:** não posicione texto pelo topo. Concentre as chamadas numa função `texto(gc, s, x, yb)`, a única com `gc:drawString(`, que desenha em `yb` − recuo com `"top"`; uma função `fonte(gc, estilo, tam)` chama `gc:setFont` e guarda o recuo do tamanho (recuos medidos acima para 7, 9 e 10).
 - Teste o layout na visualização de calculadora (Handheld) do software, porque a tela do aparelho é pequena.
 - Possibilidade futura, só depois da prova de conceito no Script Editor: gerar o `.tns` direto do `.lua` com o **Luna** (github.com/ndless-nspire/Luna, compilado com `make` e o zlib do Homebrew). Ele aceita Lua e Python, não TI-Basic, e todo arquivo gerado precisa ser validado no aparelho.

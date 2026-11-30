@@ -10,17 +10,19 @@ a calculadora com programas criados por ele.
 |---|---|---|
 | `00_documentacao_calculadora/md/` | 7 manuais da TI em markdown, com índices | leitura |
 | `00_documentacao_calculadora/pdf/` | os mesmos manuais em PDF | leitura |
-| `01_claude_code/` | área de trabalho do Claude Code | leitura e escrita |
+| `01_claude_code/00_estrutura_blocos/` | estrutura de cada bloco (entradas, variáveis, cálculo, testes) | leitura |
+| `01_claude_code/01_specs_lua/` | especificações do Lua (cores) | leitura |
+| `01_claude_code/02_scripts_lua/` | códigos gerados: TI-Basic (`.tib`), Lua (`.lua`) e testes (`_testes.md`) | leitura e escrita |
 | `02_arquivos_calculadora/` | arquivos `.tns` criados pelo usuário | leitura |
 | `03_materiais_de_aula/` | slides, lista de casos e resolução oficial | leitura |
 | `04_provas_antigas/` | provas de anos anteriores | leitura |
 
-- Crie e altere arquivos somente em `01_claude_code/`. As outras pastas, este
-  arquivo e `.claude/` estão bloqueados em `.claude/settings.json`. Se a tarefa
+- Crie e altere arquivos somente em `01_claude_code/02_scripts_lua/`. As
+  outras pastas, este arquivo e `.claude/` são só de leitura. Se a tarefa
   exigir mudar algo ali, pare e peça ao usuário.
 - Não crie arquivos nem pastas na raiz.
 - Arquivos `.tns` são binários: você não consegue ler. O usuário cria os
-  programas no TI-Nspire CX Student Software (macOS) e transfere para a
+  documentos no TI-Nspire CX Student Software (macOS) e transfere para a
   calculadora. Todo teste é feito por ele, no software ou no aparelho.
 
 ## Materiais da disciplina (`03_materiais_de_aula/`)
@@ -69,11 +71,89 @@ a calculadora com programas criados por ele.
 - Fonte principal: `00_documentacao_calculadora/md/`. Fonte secundária: os PDFs
   em `00_documentacao_calculadora/pdf/`, quando o markdown estiver incompleto
   ou pouco claro. O que não estiver nos manuais é hipótese: diga isso.
+- Comportamento já confirmado no software ou no aparelho está em
+  `.claude/rules/` e vale mais que o manual.
 - Diga sempre se a instrução vale para a calculadora física ou para o software
   no computador (macOS: use os atalhos de Mac).
 - Em comandos e funções, explique cada argumento (o que é, obrigatório ou
   opcional, unidade ou formato, convenção de sinal) e mostre a linha pronta
   para digitar.
+
+## Desenvolvimento dos blocos
+
+Cada bloco tem a sua estrutura em `01_claude_code/00_estrutura_blocos/`. Ela
+define entradas, variáveis, funções, cálculo, validações e casos de teste.
+Siga a estrutura; se algo faltar ou estiver ambíguo, pergunte antes de
+programar.
+
+### Arquitetura
+
+- Lua: tela de entrada, validações, mensagens e gravação das variáveis com
+  `var.store`.
+- TI-Basic: as contas, em funções da biblioteca `pcc3412`, chamadas pelo Lua
+  com `math.eval("pcc3412\\nome(...)")`.
+- Lists & Spreadsheet: exibição do quadro final, com colunas ligadas às listas
+  gravadas pelo Lua.
+- Lua, planilha e variáveis ficam no mesmo problema do documento.
+
+### Arquivos gerados
+
+- Salve em `01_claude_code/02_scripts_lua/`, com o nome do arquivo de
+  estrutura do bloco. Exemplo, para `01_bloco_contas_implantacao.md`:
+  - `01_bloco_contas_implantacao.tib`: funções TI-Basic, em linhas de colagem;
+  - `01_bloco_contas_implantacao.lua`: script Lua;
+  - `01_bloco_contas_implantacao_testes.md`: bateria de testes.
+- O arquivo de testes é a única exceção à regra de não criar markdown.
+- Depois de salvar, mostre o conteúdo no chat. O usuário copia do arquivo.
+
+### Ordem de trabalho, um bloco por vez
+
+Espere o usuário confirmar cada etapa antes de seguir para a próxima.
+
+1. Funções TI-Basic: gere o `.tib` e mostre o passo a passo para criar o
+   documento de biblioteca `pcc3412`, colar as linhas, salvar em MyLib e
+   atualizar as bibliotecas.
+2. Script Lua: gere o `.lua` e mostre o passo a passo para inserir o script e
+   montar a planilha ligada às listas.
+3. Bateria de testes: gere o `_testes.md`, com um cartão por caso de teste da
+   estrutura do bloco: o que digitar em cada campo e o resultado esperado em
+   cada coluna e linha.
+
+### Regras de código
+
+- Nomes: os da estrutura do bloco. Variável até 16 caracteres; objeto de
+  biblioteca até 15; `_` só no meio do nome; sem acentos; sem nome do sistema
+  (conferir em `00_documentacao_calculadora/md/reference-guide/INDEX.md`).
+- Uso de `_` nos nomes: ainda não testado. Se o teste falhar, os nomes perdem
+  o `_` (ex.: `ci_total_1` → `citotal1`).
+- Cores do Lua: só as de `01_claude_code/01_specs_lua/01_cores_dracula.md`,
+  com `gc:setColorRGB(r, g, b)`.
+- Fonte Lua em ASCII puro (ver `.claude/rules/lua.md`). Textos com acento
+  usam `string.uchar(...)` ou ficam sem acento.
+- Código simples: só o que a estrutura do bloco pede.
+
+### Antes do primeiro bloco
+
+Gere um cartão de teste, sem nenhuma função dos blocos, para confirmar:
+
+1. `_` no meio dos nomes, em Calculator, planilha, biblioteca e Lua
+   (pendência 4 do Bloco 1);
+2. uma lista gravada pelo Lua com `var.store` aparece numa coluna da planilha
+   ligada a ela;
+3. a planilha se atualiza sozinha quando o Lua regrava a lista.
+
+## Git
+
+- Ao fim de cada etapa (funções, script, testes), faça commit e push para
+  `origin main`, para que o andamento possa ser conferido no GitHub.
+- Antes de cada commit e de cada push, peça a aprovação do usuário, mostrando
+  os arquivos incluídos e a mensagem do commit.
+- Inclua só os arquivos que você criou ou alterou em
+  `01_claude_code/02_scripts_lua/`, com `git add` e o caminho de cada arquivo.
+  Nunca use `git add -A` nem `git add .`: o usuário pode ter alterações
+  próprias ainda não commitadas.
+- Mensagem do commit em português, dizendo o bloco e a etapa. Exemplo:
+  `Bloco 1: funcoes TI-Basic`.
 
 ## Como trabalhar
 
