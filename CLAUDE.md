@@ -101,10 +101,10 @@ programar.
 ### Arquivos gerados
 
 - Salve em `01_claude_code/02_scripts_lua/`, com o nome do arquivo de
-  estrutura do bloco. Exemplo, para `01_bloco_contas_implantacao.md`:
-  - `01_bloco_contas_implantacao.tib`: funções TI-Basic, em linhas de colagem;
-  - `01_bloco_contas_implantacao.lua`: script Lua;
-  - `01_bloco_contas_implantacao_testes.md`: bateria de testes.
+  estrutura do bloco. Exemplo, para `02_bloco_contas_implantacao.md`:
+  - `02_bloco_contas_implantacao.tib`: funções TI-Basic, em linhas de colagem;
+  - `02_bloco_contas_implantacao.lua`: script Lua;
+  - `02_bloco_contas_implantacao_testes.md`: bateria de testes.
 - O arquivo de testes e o registro são as únicas exceções à regra de não criar
   markdown.
 - Depois de salvar, mostre o conteúdo no chat. O usuário copia do arquivo.
@@ -162,7 +162,7 @@ Espere o usuário confirmar cada etapa antes de seguir para a próxima.
   `git add` e o caminho de cada arquivo. Nunca use `git add -A` nem
   `git add .`: o usuário pode ter alterações próprias ainda não commitadas.
 - Mensagem do commit em português, dizendo o bloco e a etapa. Exemplo:
-  `Bloco 1: funcoes TI-Basic`.
+  `Bloco 2: funcoes TI-Basic`.
 
 ## Como trabalhar
 
