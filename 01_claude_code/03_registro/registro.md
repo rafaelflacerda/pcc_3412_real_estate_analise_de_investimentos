@@ -356,3 +356,64 @@ Pendências:
 - Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 (usuário).
 
 Commit: "Bloco 1: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 3, antes da etapa 1: decisões e taxas da estrutura
+
+Arquivos:
+- alterado `01_claude_code/00_estrutura_blocos/03_bloco_financiamento_producao.md` (12 linhas trocadas), com autorização do usuário só para esta tarefa.
+
+Decisões (aprovadas pelo usuário):
+- Taxas do Bloco 3 alinhadas ao Bloco 1: TR, juros e inflação digitadas em % ao ano; nomes `fp_taxa_tr`, `fp_taxa_juros` e `fp_taxa_ipca` (antes `fp_tx_*`, em decimal); `fp_col` divide por 100. Motivo: o mesmo tipo de dado se digita do mesmo jeito em todos os blocos, o que evita erro de 100 vezes na prova.
+- Percentuais de distribuição das liberações continuam em decimal, como no Bloco 2, porque o modo 4 copia `ci_param_i`.
+- Linhas alteradas: entradas 9 a 11; frase de taxas na seção "Variáveis"; as três variáveis de taxa; descrição de `fp_col`; TR, juros e Ipca nas entradas de T1 a T4. As fórmulas da seção "Cálculo" ficaram como estavam (taxa ao ano em decimal, dentro da conta).
+- Bloco 3 no problema 1 de uma cópia de `bloco_02.tns` (`bloco_03.tns`), com script e planilha próprios. Motivo: as variáveis de um problema não são afetadas pelas de outros (Student Software Guidebook, p. 58).
+- Se o Bloco 2 não foi calculado, Enter mostra falha e nada é gravado. Na origem 2 e no modo 4, a validação confere também `ci_mes_i`, `ci_modo_i`, `ci_param_i` e `ci_total_i` do item.
+- T1: antes dele, calcular no Bloco 2 um item fictício só para ter N = 21 (nome `teste`, total 1000, mês 1, modo 1). O Caso 4 (p. 68) não tem coluna de contas da implantação.
+- Bateria com um cartão extra, fora da estrutura: modo 4 copiando um item em valores (risco de resíduo antes do `ceiling`, sem caso na estrutura).
+- Conversão truncada = em direção ao zero: mês 20 do Caso 4, −13.027 ÷ 1,076119 = −12.105,5 e o oficial é (12.105); `iPart(-1.234)` = −1 (Reference Guide, iPart(), p. 99).
+
+Hipóteses ainda não testadas:
+- Dois scripts Lua no mesmo problema, com o do Bloco 3 lendo por `var.recall` listas gravadas pelo do Bloco 2.
+- Retorno do `var.recall` para variável que não existe (o manual não diz; Lua API, 18.4, p. 66).
+
+Pendências:
+- Etapas 1, 2 e 3 do Bloco 3.
+
+Commit: entra no commit "Bloco 3: funcoes TI-Basic", junto com a etapa 1.
+
+## 2026-12-01 — Bloco 3, etapa 1: funções TI-Basic
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/03_bloco_financiamento_producao.tib` (uma linha, `fp_col`, 891 caracteres, ASCII).
+
+Decisões:
+- Só `fp_col` no `.tib`: `ci_arred` e `ci_dist` já estão na biblioteca (Bloco 2) e não mudaram.
+- `fp_col(lib,tr,jur,ipca,mpag,met,mult,conv,col)` com os argumentos da estrutura; `lib` positivo (o Lua inverte o sinal do `ci_dist`); N = `dim(lib)`; taxas em % ao ano, divididas por 100.
+- Ordem das contas da estrutura: ajuste da TR sobre o saldo anterior; juros sobre saldo anterior + ajuste; saldo = anterior + ajuste + liberação; no mês do pagamento, pagamento = −saldo e o saldo seguinte é 0.
+- Arredondamento do ajuste e dos juros pelo `ci_arred` do Bloco 2, sobre o valor positivo, com o sinal dos juros trocado depois.
+- Conversão truncada com `iPart`, que trunca em direção ao zero (Reference Guide, iPart(), p. 99, exemplo lido da imagem); `floor` daria −12.106 no mês 20 do Caso 4.
+- `approx()` nas taxas mensais e no deflator: com `jur` inteiro, a Calculator manteria (28/25)^(1/12) exato antes do `ceiling` (Reference Guide, approx(), p. 17).
+- Lista montada com `newList` e `seq(when(...))`, como no `ci_dist`.
+- Nomes (função, argumentos e locais) conferidos no `reference-guide/INDEX.md`: nenhum é verbete.
+- Valores esperados gerados por simulação em Python, com 40 dígitos, fora do projeto: T1 a T4 iguais aos da estrutura; menor folga até um inteiro antes de `ceiling` ou `iPart` = 0,0005.
+
+Resultados informados pelo usuário — Student Software (Calculator de outro documento, `tst_lib` = liberações do T1):
+- `-pcc3412\ci_dist(...)` com sinal negativo antes da chamada de biblioteca: lista positiva, igual ao esperado. **Candidato a regra.**
+- `fp_col` colunas 1 a 6 do T1: iguais à p. 68, inclusive os 21 deflatores (6 casas).
+- `iPart` em `fp_col` coluna 6: −12105.533 → −12105, em direção ao zero. **Candidato a regra.**
+- `conv` = 0: 498.768... e −12105.533..., sem truncar.
+- `sum(...)` da coluna 2: −905. As listas das colunas 3, 4 e 6 somam −12904, −1109 e −725 (somas conferidas no chat, não digitadas).
+- `If` dentro de `If`, em linha, dentro de `Func`: funcionou (coluna 6 com `conv` 1 e 0). **Candidato a regra.**
+- Coluna 2 digitada por engano com o rótulo e a lista esperada colados no comando (`...*juros*{...}`): a CAS tratou `juros` como símbolo; os elementos saíram como quadrados (25, 100, ..., 15129), o que confirma valor e sinal. Nos cartões da etapa 3, cada comando fica em bloco próprio.
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Tempo de seis chamadas de `fp_col` (N ≈ 21) no aparelho.
+- Tudo acima no aparelho.
+
+Pendências:
+- Etapa 2 (script Lua) e etapa 3 (bateria de testes) do Bloco 3.
+- Teste no aparelho.
+
+Commit: "Bloco 3: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).

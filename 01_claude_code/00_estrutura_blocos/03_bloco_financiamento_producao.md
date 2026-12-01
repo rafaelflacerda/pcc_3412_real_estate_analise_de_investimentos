@@ -41,9 +41,9 @@ O mês do contrato só identifica o quadro e não entra na conta: o deflator con
 | 6 | Forma de distribuição das liberações | igual (parcelas iguais), percentual, valores por período ou mesma distribuição do item copiado |
 | 7 | Percentuais ou valores (se for o caso) | um por mês; aceita frações (ex.: 25/300) |
 | 8 | Arredondamento das liberações | usar o padrão ou definir método, múltiplo e ajuste |
-| 9 | TR | % ao ano, em decimal (ex.: 0,025) |
-| 10 | Juros | % ao ano equivalente, em decimal (ex.: 0,12) |
-| 11 | Inflação (Ipca) | % ao ano equivalente, em decimal (ex.: 0,045) |
+| 9 | TR | % ao ano (ex.: 2,5) |
+| 10 | Juros | % ao ano equivalente (ex.: 12) |
+| 11 | Inflação (Ipca) | % ao ano equivalente (ex.: 4,5) |
 | 12 | Mês do pagamento do saldo devedor | inteiro |
 | 13 | Arredondamento das contas de TR e juros | usar o padrão ou definir método e múltiplo |
 | 14 | Conversão para a moeda da base | truncar (padrão) ou exato |
@@ -92,7 +92,7 @@ Arredondamento: ajuste e juros para cima e conversão truncada não estão escri
 
 ## Variáveis
 
-Mesmas regras de nome do Bloco 2. Prefixo `fp_`. Taxas em decimal.
+Mesmas regras de nome do Bloco 2. Prefixo `fp_`. Taxas em % ao ano, como no Bloco 1; percentuais de distribuição em decimal.
 
 ### Entradas
 
@@ -107,9 +107,9 @@ Mesmas regras de nome do Bloco 2. Prefixo `fp_`. Taxas em decimal.
 | `fp_modo` | número | 1 = igual, 2 = percentual, 3 = valores, 4 = mesma distribuição do item |
 | `fp_param` | lista | percentuais ou valores; `{}` nos modos 1 e 4 |
 | `fp_arr` | lista | arredondamento das liberações {método, múltiplo, ajuste}; padrão {1, 1, 1} |
-| `fp_tx_tr` | número | TR ao ano |
-| `fp_tx_juros` | número | juros ao ano equivalente |
-| `fp_tx_ipca` | número | inflação ao ano equivalente |
+| `fp_taxa_tr` | número | TR, % ao ano |
+| `fp_taxa_juros` | número | juros, % ao ano equivalente |
+| `fp_taxa_ipca` | número | inflação, % ao ano equivalente |
 | `fp_mes_pag` | número | mês do pagamento do saldo devedor |
 | `fp_arr_conta` | lista | arredondamento de TR e juros {método, múltiplo}; padrão {1, 1} |
 | `fp_conv` | número | conversão para a base: 1 = truncar (padrão), 0 = exato |
@@ -138,7 +138,7 @@ Todas as listas com N elementos (meses sem movimento = 0), menos `fp_totais` e `
 | Função | Retorno |
 |---|---|
 | `ci_dist(tot,meses,modo,par,n,met,mult,aju)` | (Bloco 2) liberações, chamada com o sinal invertido pelo Lua |
-| `fp_col(lib,tr,jur,ipca,mpag,met,mult,conv,col)` | uma coluna, lista de N elementos: col = 1 saldo, 2 juros, 3 pagamento, 4 movimento nominal, 5 deflator, 6 movimento na base |
+| `fp_col(lib,tr,jur,ipca,mpag,met,mult,conv,col)` | uma coluna, lista de N elementos; `tr`, `jur` e `ipca` em % ao ano (a função divide por 100): col = 1 saldo, 2 juros, 3 pagamento, 4 movimento nominal, 5 deflator, 6 movimento na base |
 
 Uma coluna por chamada: o mecanismo usado (função que devolve uma lista) já foi confirmado no Student Software, tanto pelo Lua (`math.eval`) quanto na célula de fórmula de uma coluna da planilha. Se o Lua falhar na prova, a planilha monta o quadro sozinha com `=pcc3412\fp_col(...,col)`. O cálculo do saldo é refeito em cada chamada; para N de até cerca de 25 meses, o custo é pequeno.
 
@@ -167,7 +167,7 @@ Se alguma falhar, nada é calculado; a mensagem indica o campo e o problema.
 
 ### T1: Caso 4 (Resolução Completa, p. 68)
 
-Entradas: N = 21; valor 12.700; contrato no mês 3; origem 1, meses 5 a 19; modo 2: 0,04 ×3, 0,0625 ×4, 0,0925 ×4, 0,065 ×4; `fp_arr` {1, 1, 1}; TR 0,025; juros 0,12; Ipca 0,045; pagamento no mês 20; `fp_arr_conta` {1, 1}; truncar.
+Entradas: N = 21; valor 12.700; contrato no mês 3; origem 1, meses 5 a 19; modo 2: 0,04 ×3, 0,0625 ×4, 0,0925 ×4, 0,065 ×4; `fp_arr` {1, 1, 1}; TR 2,5; juros 12; Ipca 4,5; pagamento no mês 20; `fp_arr_conta` {1, 1}; truncar.
 
 Esperado (nominal, exceto a última coluna):
 
@@ -196,7 +196,7 @@ Esperado (nominal, exceto a última coluna):
 
 ### T2: Caso 6 (Resolução Completa, p. 109)
 
-Entradas: N = 19; valor 14.600; contrato no mês 6; origem 2, item construção do Bloco 2 (T1 do Bloco 2, meses 6 a 17), defasagem 1, modo 4; `fp_arr` {2, 1, 1} (para baixo: a resolução usa 1.216, não 1.217); TR 0,025; juros 0,12; Ipca 0,04 (a resolução usa 4,00%; o enunciado diz 3,5%: seguida a resolução, por decisão do usuário); pagamento no mês 19.
+Entradas: N = 19; valor 14.600; contrato no mês 6; origem 2, item construção do Bloco 2 (T1 do Bloco 2, meses 6 a 17), defasagem 1, modo 4; `fp_arr` {2, 1, 1} (para baixo: a resolução usa 1.216, não 1.217); TR 2,5; juros 12; Ipca 4 (a resolução usa 4,00%; o enunciado diz 3,5%: seguida a resolução, por decisão do usuário); pagamento no mês 19.
 
 Esperado:
 
@@ -221,7 +221,7 @@ Esperado:
 
 ### T3: Prova 2 de 2021, quadro 2 (valores calculados, sem gabarito)
 
-Entradas: N = 18; valor 13.300; contrato no mês 4; origem 2, item construção do Bloco 2 (T4 do Bloco 2, meses 5 a 16), defasagem 1, modo 4; `fp_arr` {1, 1, 1}; TR 0,025; juros 0,11; Ipca 0,03; pagamento no mês 18.
+Entradas: N = 18; valor 13.300; contrato no mês 4; origem 2, item construção do Bloco 2 (T4 do Bloco 2, meses 5 a 16), defasagem 1, modo 4; `fp_arr` {1, 1, 1}; TR 2,5; juros 11; Ipca 3; pagamento no mês 18.
 
 Esperado:
 
@@ -233,7 +233,7 @@ Esperado:
 
 ### T4: Prova Substitutiva de 2021, quadro 2 (valores calculados, sem gabarito)
 
-Entradas: N = 18; valor 14.500; contrato no mês 4; origem 1, meses 6 a 17; modo 1 (parcelas iguais); `fp_arr` {1, 1, 1}; TR 0,03; juros 0,12; Ipca 0,042; pagamento no mês 18.
+Entradas: N = 18; valor 14.500; contrato no mês 4; origem 1, meses 6 a 17; modo 1 (parcelas iguais); `fp_arr` {1, 1, 1}; TR 3; juros 12; Ipca 4,2; pagamento no mês 18.
 
 Esperado:
 
