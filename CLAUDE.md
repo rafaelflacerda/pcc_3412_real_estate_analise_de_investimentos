@@ -105,7 +105,8 @@ programar.
   - `01_bloco_contas_implantacao.tib`: funções TI-Basic, em linhas de colagem;
   - `01_bloco_contas_implantacao.lua`: script Lua;
   - `01_bloco_contas_implantacao_testes.md`: bateria de testes.
-- O arquivo de testes é a única exceção à regra de não criar markdown.
+- O arquivo de testes e o registro são as únicas exceções à regra de não criar
+  markdown.
 - Depois de salvar, mostre o conteúdo no chat. O usuário copia do arquivo.
 
 ### Ordem de trabalho, um bloco por vez
@@ -123,14 +124,12 @@ Espere o usuário confirmar cada etapa antes de seguir para a próxima.
 
 ### Regras de código
 
-- Nomes: os da estrutura do bloco. Variável até 16 caracteres; objeto de
-  biblioteca até 15; `_` só no meio do nome; sem acentos; sem nome do sistema
-  (conferir em `00_documentacao_calculadora/md/reference-guide/INDEX.md`).
-- Uso de `_` nos nomes: confirmado no Student Software; falta o aparelho.
-- Cores do Lua: só as de `01_claude_code/01_specs_lua/01_cores_dracula.md`,
-  com `gc:setColorRGB(r, g, b)`.
-- Fonte Lua em ASCII puro (ver `.claude/rules/lua.md`). Textos com acento
-  usam `string.uchar(...)` ou ficam sem acento.
+- Nomes: os da estrutura do bloco, com as regras de `.claude/rules/tibasic.md`
+  (seção "Nomes").
+- Cores, fonte ASCII e desenho do Lua: `.claude/rules/lua.md`.
+- Grave `.tib` e `.lua` com Write ou Edit, não pelo Bash: o hook
+  `.claude/hooks/conferir_fonte.py` confere cada gravação. Corrija o que ele
+  apontar antes de mostrar o arquivo ao usuário.
 - Código simples: só o que a estrutura do bloco pede.
 
 ## Registro do trabalho
@@ -141,14 +140,16 @@ Espere o usuário confirmar cada etapa antes de seguir para a próxima.
 - Cada entrada tem: data, bloco e etapa; arquivos criados ou alterados;
   decisões e o motivo; hipóteses ainda não testadas; resultados dos testes
   informados pelo usuário (dizendo se foi no Student Software ou no
-  aparelho); pendências; hash e mensagem do commit.
+  aparelho); pendências; mensagem do commit. O hash não cabe, porque o
+  registro entra no próprio commit: ele fica no `git log`.
 - Registre só fatos e decisões, em frases curtas. Não repita o código.
 - Resultados confirmados que deveriam virar regra em `.claude/rules/` vão
   marcados como "candidato a regra", para o usuário atualizar as regras.
 - O registro entra no mesmo commit da etapa.
-- O registro é exceção à regra de não criar markdown.
 - Um hook (`.claude/hooks/exigir_registro.py`) bloqueia o `git commit` sem o
-  registro. Se o commit for bloqueado, atualize o registro; não contorne o hook.
+  registro preparado ou com entrada anterior alterada. Rode o `git add` num
+  comando separado, antes do commit. Se o commit for bloqueado, corrija o
+  registro; não contorne o hook.
 
 ## Git
 
