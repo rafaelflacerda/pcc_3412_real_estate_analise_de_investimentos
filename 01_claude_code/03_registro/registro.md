@@ -789,3 +789,19 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 5: script Lua" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 5: estrutura do bloco no git
+
+Arquivos:
+- adicionado ao git, sem alteração, `01_claude_code/00_estrutura_blocos/05_bloco_investimento_retorno.md` (escrito pelo usuário), a pedido do usuário.
+
+Decisões:
+- Os desvios aprovados nas etapas 1 e 2 (`iv_tir` e `iv_ipr` no lugar de `iv_taxas`, intervalo −0,5 a 1, `iv_meses`, `iv_rotulos`, `iv_valores`, colunas "<aux>" positivas, ordem da página "IR") continuam registrados nas entradas do Bloco 5; a estrutura não foi editada.
+
+Hipóteses ainda não testadas:
+- Nenhuma nova.
+
+Pendências:
+- Etapa 3 (bateria de testes) do Bloco 5, adiada pelo usuário.
+
+Commit: "Bloco 5: estrutura do bloco" (hash no `git log`; o registro entra no próprio commit).
