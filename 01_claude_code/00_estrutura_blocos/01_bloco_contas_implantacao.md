@@ -203,18 +203,14 @@ Esperado (padrão de arredondamento):
 - construção: −880 (5 a 7), −1.760 (8 a 10), −2.640 (11 a 13), −2.053 (14 e 15), −2.054 (16)
 - TOTAL: −12.300, −22.000, −34.300
 
-## Pendências a testar no Student Software e no aparelho
+## Pendências
+
+Resolvidas no Student Software em 2026-11-30 (teste de pendências; ver `01_claude_code/03_registro/registro.md`); falta o aparelho:
 
 1. Atualização automática da planilha quando o Lua regrava as listas.
 2. Lua e planilha no mesmo problema enxergam as mesmas variáveis.
-3. Exibir na planilha o nome de cada item (`ci_nome_i`) no cabeçalho da coluna.
-4. Uso de `_` no meio dos nomes, inclusive mais de um `_` no mesmo nome (`ci_total_1`). O manual permite `_` entre os caracteres, mas não trata de vários `_` no mesmo nome; e `.claude/rules/tibasic.md` (projeto anterior) proíbe, sem registrar o erro que motivou a regra. Testar antes de desenvolver:
+3. Uso de `_` no meio dos nomes, inclusive mais de um `_` no mesmo nome (`ci_total_1`), na Calculator, na planilha, na biblioteca e no Lua.
 
-| # | Onde | O que fazer | Resultado esperado |
-|---|---|---|---|
-| a | Calculator | `ci_total_1:=5`, depois `ci_total_1+1` | 6, sem erro e sem unidade |
-| b | Lists & Spreadsheet | ligar uma coluna à lista `ci_col_1:={1,2,3}` | coluna mostra 1, 2, 3 |
-| c | Biblioteca | `Define LibPub ci_dist(x)=x*2` em `pcc3412`, salvar em MyLib, Refresh Libraries, chamar `pcc3412\ci_dist(3)` | 6 |
-| d | Lua | `var.store("ci_total_2", 7)`, depois `var.recall("ci_total_2")` | 7 |
+Em aberto:
 
-Se algum falhar, remover o `_` de todos os nomes (ex.: `ci_total_1` → `citotal1`).
+4. Exibir na planilha o nome de cada item (`ci_nome_i`). O cabeçalho da coluna mostra o nome da lista ligada (`ci_col_i`). Decidir na etapa 2 (script Lua) como mostrar a correspondência entre coluna e item.
