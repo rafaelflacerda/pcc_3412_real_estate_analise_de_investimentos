@@ -753,3 +753,39 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 5: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 5, etapa 2: script Lua
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/05_bloco_investimento_retorno/05_bloco_investimento_retorno.lua` (1.021 linhas, ASCII, conferido pelo hook).
+
+Decisões (aprovadas pelo usuário antes de programar):
+- Telas: "Bloco 5 - Entradas" (Origem e TC %; Movim., só na origem 3; Limite e Solucao, esta só com limite > 0; Fonte %, só com solução 1 ou 2), "Resultado" e "Limite" (só com limite > 0). Padrões: Limite "(sem)" = 0; Solucao "(0)".
+- Tela Resultado com a TIR numa caixa de contorno ciano, em negrito 10 (pedido do usuário: confere os quadros 2 e 3 na prova). IPronto na tela arredondado para inteiro, como na p. 113 (pedido do usuário); `iv_ipronto` e `iv_valores` com todas as casas.
+- Validações na ordem da proposta (15); na primeira falha, nada é gravado e o foco vai ao campo. As de investimento, retorno, adicional e `nSolve` vêm depois das chamadas ao `iv_col`, antes de gravar.
+- Negativos ao `math.eval` como `(0-x)`; zero como `0` (evita "-0"). Valor digitado: `tonumber`, com U+2212 trocado por "-"; `math.eval` só para expressão.
+- Chamadas à biblioteca: 3 `iv_col`, `iv_tir`, `iv_ipr` e `iv_tir` da TRR; com solução, mais 2 `iv_tir`.
+- `iv_fluxo_ir`, `iv_ip_ret`, colunas do quadro do limite e soluções calculadas no Lua. Pagamento à fonte = mín(Rk, teto(saldo)), teto com folga de 1e-9; rm com o operador `^` do Lua.
+- TIR da fonte ou da empresa sem solução: grava 0, mostra "nao encontrada" e faixa laranja (decisão do usuário). Saldo da fonte não pago: grava, com faixa laranja.
+- Faixa laranja com a cor `aviso` (0xFFB86C; 255, 184, 108) de `01_cores_dracula.md`, linha 12.
+- `iv_rotulos` e `iv_valores` sempre com 14 linhas (decisão do usuário).
+- Documento `bloco_05.tns`, cópia de `bloco_04.tns`; no problema 1, depois das páginas do Bloco 4: script, planilha "IR" (A a J) e planilha "limite" (A a H).
+
+Resultados informados pelo usuário — Student Software:
+- Set Script sem erro.
+- T3 (origem 3, TC 5,8612): tela Resultado igual ao esperado (TIR 24.66, 16501, −21785, 5284, IPronto 16269, TRR 21.56); página "IR", colunas D a J iguais ao esperado.
+- T4a (origem 3, TC 0, limite 5300, solução 1, fonte 20): tela Resultado (TIR 27.07) e tela Limite (5300, 5348, 5861, 7211, TIR 20.02 e 29.74) iguais ao esperado; página "limite" igual ao esperado, encolhendo de 19 para 16 linhas.
+- Lista com negativos escritos como `(0-x)` mandada ao `math.eval` (`pcc3412\iv_col`): calculada sem erro. **Candidato a regra.**
+- Operador `^` do Lua (cálculo de rm): funcionou (5861 no T4a). **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Origens 1 e 2 (leitura de `fp_total_base`, `ci_soma` e `cv_rec_liq`), solução 2, faixas vermelha e laranja, validações: na bateria (etapa 3).
+- Tecla [(-)] do aparelho (U+2212) e tempo das chamadas no aparelho.
+
+Pendências:
+- Etapa 3 (bateria de testes) do Bloco 5.
+- Teste no aparelho.
+
+Commit: "Bloco 5: script Lua" (hash no `git log`; o registro entra no próprio commit).
