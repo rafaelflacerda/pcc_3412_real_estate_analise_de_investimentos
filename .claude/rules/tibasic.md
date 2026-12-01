@@ -41,9 +41,11 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 ## Biblioteca `pcc3412`
 
 - Documento `pcc3412.tns`, salvo na pasta MyLib (Mac: `Documents/TI-Nspire/MyLib`). As funções ficam no primeiro problema, definidas com `Define LibPub`. Depois de salvar: Refresh Libraries (Student Software Guidebook, p. 437–439).
-- Chamada de fora da biblioteca: `pcc3412\nome(...)`. No aparelho, a `\` sai com [shift] e depois [÷] (p. 439).
+- Chamada de fora da biblioteca: `pcc3412\nome(...)`. No aparelho, a `\` sai com [shift] e depois [÷] (p. 439). Outras teclas (Handheld Guidebook, p. 16, conferido no PDF; ainda não usadas no aparelho): `_` = [ctrl] e espaço; `→` = [ctrl] e [var]; `{ }` = [ctrl] e [)].
 - Uma função `LibPub` da `pcc3412` chamada pelo Lua com `math.eval("pcc3412\\nome(...)")` devolve o resultado ao Lua (`tst_dobra_1(k)` devolveu 2k). Validado no Student Software em 2026-11-30; falta o aparelho.
+- No Student Software, colar o `Define LibPub` na Calculator mostra "Done", e os objetos públicos aparecem em Documents Toolbox > Utilities > seção Libraries (figura da p. 93). Validado em 2026-11-30.
 
 ## Testes
 
 - Não há emulador confiável da CX II no Mac (o Firebird não roda o sistema da CX II sem um dump completo do aparelho). Todo teste final é feito pelo usuário, no Student Software ou no aparelho, a partir da bateria de testes do bloco.
+- Testes avulsos, fora dos blocos, usam nomes com prefixo `tst_`, para não ocupar os nomes dos blocos.

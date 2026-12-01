@@ -2,21 +2,22 @@
 
 Comportamentos marcados como confirmados vieram de testes no projeto anterior (novembro de 2026).
 
-- O fonte fica em `01_claude_code/02_scripts_lua/<bloco>.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide).
+- O fonte fica em `01_claude_code/02_scripts_lua/<bloco>.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide). Não há interpretador Lua no Mac do projeto: a sintaxe só é conferida no Set Script.
 - No Mac, o software da TI roda via Rosetta 2.
 - Erros e `print()` aparecem no Console do Tools Panel do Script Editor (Writing Lua Scripts, Using the Tools Panel, p. 5; Editing Scripts, p. 7). Quando algo falhar, peça ao usuário uma captura de tela do Console: copiar o Console não funcionou no Student Software (projeto anterior, 2026-11-24), e os manuais não dizem como copiar.
 - Fora do Script Editor, as chamadas de `print` são ignoradas (Lua API, 1.1, nota 2, p. 17, `00_documentacao_calculadora/md/lua-api/1.3-string-library.md`). No aparelho, só a tela mostra resultado: mostre na tela tudo o que for preciso para diagnosticar.
 - **Fonte Lua em ASCII puro:** inclusive comentários e mensagens (sem acentos), final de linha LF, sem BOM e sem tabulações. Caracteres fora do ASCII vão com `string.uchar(...)`, que aceita um ou mais números Unicode e devolve a string UTF-8 (Lua API, 15.2 uchar, p. 60; Writing Lua Scripts, p. 6 recomenda `string.uchar`). Se a fonte da calculadora tem os glifos acentuados é hipótese. Neste projeto, textos na tela ficam sem acento.
 - O script roda na calculadora, mas não pode ser visto nem editado nela. Toda correção passa pelo computador.
-- Defina `platform.apiLevel` na primeira linha, com um valor confirmado na documentação (Lua API Reference, seção apiLevel).
+- Defina `platform.apiLevel` na primeira linha, com um valor confirmado na documentação (Lua API Reference, seção apiLevel). Neste projeto: `platform.apiLevel = '2.0'` (Table A.1, p. 138); Set Script sem erro e teste de pendências aprovado no Student Software em 2026-11-30; falta o aparelho.
 - `math.eval` não está disponível durante a inicialização do script: só o chame dentro de eventos, por exemplo `on.enterKey`.
 - Ao montar expressões com números, troque o "e" da notação científica por `string.uchar(0xF000)` (Lua API Reference, Listing 12.1).
 - Sempre trate o retorno de `math.eval`: em caso de erro ele devolve `nil` e um código. Mostre uma mensagem na tela.
 - Chamar uma função de biblioteca por `math.eval("biblioteca\\nome(...)")` funciona no Student Software, e a lista devolvida pelo TI-Basic volta como tabela Lua de números (uma função devolveu 36 números; projeto anterior, 2026-11-24). **Pendente no aparelho.** Neste projeto: `math.eval("pcc3412\\nome(...)")`, validado no Student Software em 2026-11-30 (`pcc3412\\tst_dobra_1(k)` devolveu 2k).
 - Lista gravada pelo Lua e planilha, no mesmo problema (validado no Student Software em 2026-11-30, teste de pendências; pendente no aparelho):
-  - `var.store("nome", {n1, n2, ...})` cria uma lista que aparece numa coluna de Lists & Spreadsheet ligada a ela pela célula de fórmula (Var > Link To; Student Software Guidebook, p. 261);
+  - `var.store("nome", {n1, n2, ...})` cria uma lista que aparece na lista do Var > Link To e numa coluna de Lists & Spreadsheet ligada a ela pela célula de fórmula (Student Software Guidebook, p. 261);
   - quando o Lua regrava a lista com `var.store`, a coluna ligada se atualiza sozinha;
-  - a lista precisa existir antes de ligar a coluna: grave-a uma vez pelo Lua antes de montar a planilha.
+  - a lista precisa existir antes de ligar a coluna: grave-a uma vez pelo Lua antes de montar a planilha;
+  - as variáveis gravadas pelo Lua são lidas na Calculator do mesmo problema (`tst_total_2` deu 7; `tst_lista_1` deu {1,10,100}).
 - `var.store` e `var.recall` aceitam nomes com `_` no meio, inclusive mais de um `_` (`tst_total_2`). Validado no Student Software em 2026-11-30; pendente no aparelho.
 - Comportamento confirmado no Student Software (projeto anterior, 2026-11-24), pendente no aparelho:
   - a colagem multilinha no Script Editor preserva as quebras de linha (408 linhas coladas, Set Script sem erro);
