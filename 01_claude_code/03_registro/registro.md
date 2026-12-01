@@ -417,3 +417,44 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 3: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Reorganização de 02_scripts_lua: uma pasta por bloco
+
+Tarefa intercalada na etapa 2 do Bloco 3, a pedido do usuário. O script do Bloco 3 não mudou.
+
+Estrutura nova (nome da subpasta = nome base dos arquivos do bloco; os nomes dos arquivos não mudaram):
+
+```
+01_claude_code/02_scripts_lua/
+  00_teste_pendencias/                 .tib, .lua, _testes.md
+  01_bloco_parametros_atratividade/    .tib, .lua, _testes.md
+  02_bloco_contas_implantacao/         .tib, .lua, _testes.md
+  03_bloco_financiamento_producao/     .tib, .lua (o _testes.md entra na etapa 3)
+```
+
+Arquivos:
+- movidos com `git mv` (10): os três de `00_teste_pendencias`, os três do Bloco 1, os três do Bloco 2 e `03_bloco_financiamento_producao.tib`;
+- movido com `mv`, sem commit: `03_bloco_financiamento_producao.lua` (etapa 2 em andamento; entra no commit "Bloco 3: script Lua");
+- a pasta `01_claude_code/02_scripts_lua/.claude/` (com `.cc-writes`) e a de `01_claude_code/.claude/` não foram tocadas.
+
+Decisões:
+- Referências a caminhos nos arquivos movidos: só nomes de arquivo, sem pasta (linha "Arquivos:" dos cartões; `.tib` e `.lua` nos passos). Como cada cartão fica na mesma pasta do seu `.tib` e `.lua`, nada foi alterado.
+- Entradas anteriores deste registro mantêm os caminhos antigos (registro só aceita entradas novas).
+- As estruturas em `00_estrutura_blocos/` não citam `02_scripts_lua` (grep).
+- Hook `.claude/hooks/conferir_fonte.py` não alterado: a linha 15 (`if PASTA_FONTES not in arquivo or not arquivo.endswith((".tib", ".lua"))`) testa se `01_claude_code/02_scripts_lua/` aparece em qualquer ponto do caminho, então continua conferindo `.tib` e `.lua` nas subpastas. O hook `exigir_registro.py` só usa o caminho do `registro.md`.
+
+O que o usuário cola (arquivos que só ele edita; textos completos entregues no chat):
+- `CLAUDE.md`, tabela "Pastas": "códigos gerados: TI-Basic" → "códigos gerados, numa subpasta por bloco (`<bloco>/`): TI-Basic".
+- `CLAUDE.md`, "Arquivos gerados": "Salve em `01_claude_code/02_scripts_lua/`, com o nome do arquivo de estrutura do bloco. Exemplo, para `02_bloco_contas_implantacao.md`:" → "Salve em `01_claude_code/02_scripts_lua/<bloco>/`, com o nome do arquivo de estrutura do bloco (pasta e arquivos). Exemplo, para `02_bloco_contas_implantacao.md`, na pasta `01_claude_code/02_scripts_lua/02_bloco_contas_implantacao/`:".
+- `.claude/rules/tibasic.md`, "Formato de colagem": `01_claude_code/02_scripts_lua/<bloco>.tib` → `01_claude_code/02_scripts_lua/<bloco>/<bloco>.tib`.
+- `.claude/rules/lua.md`, primeiro item: `01_claude_code/02_scripts_lua/<bloco>.lua` → `01_claude_code/02_scripts_lua/<bloco>/<bloco>.lua`.
+- Ficaram como estão, porque a pasta `02_scripts_lua/` continua certa: a regra de escrita e a de `git add` do `CLAUDE.md`.
+
+Hipóteses ainda não testadas:
+- Nenhuma nova: não há mudança de código.
+
+Pendências:
+- Usuário: colar os três textos e commitar.
+- Retomar a etapa 2 do Bloco 3: Set Script e primeiro cálculo do T1; depois, entrada da etapa 2 e commit "Bloco 3: script Lua".
+
+Commit: "Reorganiza 02_scripts_lua: uma pasta por bloco" (hash no `git log`; o registro entra no próprio commit).
