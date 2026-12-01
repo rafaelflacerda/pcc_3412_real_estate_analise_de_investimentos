@@ -532,3 +532,22 @@ Pendências:
 - Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 do Bloco 3 (usuário).
 
 Commit: "Bloco 3: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Regras: candidatos a regra do Bloco 3
+
+Arquivos (editados pelo usuário, com o texto completo proposto no chat; commit feito por Claude a pedido do usuário):
+- alterado `.claude/rules/tibasic.md` (3 linhas novas);
+- alterado `.claude/rules/lua.md` (3 linhas novas).
+
+Decisões:
+- Entraram os seis candidatos a regra do Bloco 3, com data e bloco: em `tibasic.md`, `If` dentro de `If` em linha numa `Func`, sinal negativo antes de chamada à biblioteca e `iPart` truncando em direção ao zero; em `lua.md`, expressão `valor/total` dentro de lista no `math.eval` sem resíduo, `var.store` de texto sobre variável numérica e dois scripts Lua no mesmo problema enxergando as mesmas variáveis.
+- Ficaram de fora: a coluna que encolhe de 21 para 19 linhas (a regra já cobre crescer e encolher) e o retorno do `var.recall` para variável inexistente (não testado).
+- Conferência antes do commit: os dois arquivos colados são iguais, byte a byte, ao texto entregue, gerado por troca exata de trecho e conferido com `diff`.
+
+Hipóteses ainda não testadas:
+- Nenhuma nova.
+
+Pendências:
+- Rodar as baterias dos Blocos 1, 2 e 3 no aparelho.
+
+Commit: "Regras: resultados confirmados no Bloco 3 (Student Software)" (hash no `git log`; o registro entra no próprio commit).

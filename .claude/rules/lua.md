@@ -14,12 +14,15 @@ Comportamentos marcados como confirmados vieram de testes no projeto anterior (n
 - Sempre trate o retorno de `math.eval`: em caso de erro ele devolve `nil` e um código. Mostre uma mensagem na tela.
 - Chamar uma função de biblioteca por `math.eval("biblioteca\\nome(...)")` funciona no Student Software, e a lista devolvida pelo TI-Basic volta como tabela Lua de números (uma função devolveu 36 números; projeto anterior, 2026-11-24). **Pendente no aparelho.** Neste projeto: `math.eval("pcc3412\\nome(...)")`, validado no Student Software em 2026-11-30 (`pcc3412\\tst_dobra_1(k)` devolveu 2k).
 - Os números de uma lista devolvida por `math.eval("pcc3412\\...")` podem ser passados, com `tostring`, a outro `math.eval` (`pa_calcref` → `pa_calctat`, Bloco 1). Validado no Student Software em 2026-12-01, só com números positivos; número negativo (com hífen) ainda não testado; falta o aparelho.
+- Uma expressão em texto dentro da lista mandada ao `math.eval` é calculada pela TI: `pcc3412\\ci_dist(13700,...,{10100/13700,1200/13700,...},...)`, com arredondamento para cima, deu 10100 e 1200, sem resíduo (Bloco 3, modo 4 com item em valores). Validado no Student Software em 2026-12-01, só nesse caso; falta o aparelho.
 - Lista gravada pelo Lua e planilha, no mesmo problema (validado no Student Software em 2026-11-30, teste de pendências; pendente no aparelho):
   - `var.store("nome", {n1, n2, ...})` cria uma lista que aparece na lista do Var > Link To e numa coluna de Lists & Spreadsheet ligada a ela pela célula de fórmula (Student Software Guidebook, p. 261);
   - quando o Lua regrava a lista com `var.store`, a coluna ligada se atualiza sozinha, inclusive com outro tamanho: cresce (17 → 18 linhas, Bloco 2) e encolhe (3 → 2 → 1 linhas, Bloco 1). Validado no Student Software em 2026-12-01;
   - `var.store` aceita lista vazia (`{}`) e lista de textos; a coluna ligada a uma lista de textos mostra os textos (`ci_nomes` no Bloco 2, `pa_rot_ref` e `pa_rot_tat` no Bloco 1). Validado no Student Software em 2026-12-01;  
+  - `var.store` grava um texto numa variável que antes tinha número (`fp_mes_contrato`: de 4 para `"-"`, Bloco 3). Validado no Student Software em 2026-12-01;
   - a lista precisa existir antes de ligar a coluna: grave-a uma vez pelo Lua antes de montar a planilha;
   - as variáveis gravadas pelo Lua são lidas na Calculator do mesmo problema (`tst_total_2` deu 7; `tst_lista_1` deu {1,10,100}).
+  - dois scripts Lua em páginas diferentes do mesmo problema enxergam as mesmas variáveis: o script do Bloco 3 leu por `var.recall` o que o script do Bloco 2 gravou (`ci_qtd_periodos`, `ci_soma`, `ci_mes_i`, `ci_modo_i`, `ci_param_i`, `ci_total_i`). Validado no Student Software em 2026-12-01.
 - `var.store` e `var.recall` aceitam nomes com `_` no meio, inclusive mais de um `_` (`tst_total_2`). Validado no Student Software em 2026-11-30; pendente no aparelho.
 - Comportamento confirmado no Student Software (projeto anterior, 2026-11-24), pendente no aparelho:
   - a colagem multilinha no Script Editor preserva as quebras de linha (408 linhas coladas, Set Script sem erro);
