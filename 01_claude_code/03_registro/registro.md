@@ -551,3 +551,66 @@ Pendências:
 - Rodar as baterias dos Blocos 1, 2 e 3 no aparelho.
 
 Commit: "Regras: resultados confirmados no Bloco 3 (Student Software)" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 4, antes da etapa 1: decisões e estrutura
+
+Arquivos:
+- alterado `01_claude_code/00_estrutura_blocos/04_bloco_receitas_vendas.md` (4 linhas trocadas e 1 nova), com autorização do usuário só para esta tarefa.
+
+Decisões (aprovadas pelo usuário):
+- Nomes da estrutura mantidos, inclusive os de três `_` (`cv_pct_1_2`, `cv_ppm_tipo_1`, `cv_rol_qtd_parc`). Todos com até 16 caracteres; `cv_imp` com 6 (limite de objeto de biblioteca: 15). Nenhuma função da biblioteca tem três `_`.
+- Percentuais do Bloco 4 todos em decimal (impostos, desconto, corretagem, pp&m como % da RBV, % das unidades, % das parcelas do lote e da ROL, percentuais por mês), pela regra do Bloco 3: nenhum é taxa ao ano. O Lua vai recusar valor maior que 1 nos campos de impostos, desconto, corretagem, pp&m tipo 2 e % das unidades, contra o erro de 100 vezes. `cv_perc` em %, como `ci_perc`.
+- Estrutura: `cv_ppmg_valor`, `cv_ppm_valor_l` e `cv_valor_l` passam a dizer "em decimal", com exemplo (0,045 e 0,70); eram as únicas sem formato.
+- Saída nova `cv_rlote_l` (lista, soma das parcelas do lote l, mês a mês), pedida pelo usuário para a coluna "receita bruta" por venda do quadro 3 das provas de 2021; na seção Saídas e no passo 6 do cálculo. Um `_` só; não é verbete.
+- `cv_rec_liq` não muda de nome: será a entrada do futuro Bloco 5 (investimento × retorno), junto com `fp_total_base`.
+- Documento: `bloco_04.tns`, cópia de `bloco_03.tns`; Bloco 4 no problema 1, com script e planilha em páginas novas no fim. É o documento da prova, com os Blocos 2, 3 e 4. Na prova, o N do Bloco 2 é o último mês do ciclo inteiro.
+- Telas (detalhe na proposta da etapa 2): Geral; Preparo e pp&m geral; por lote, "Lote l" e "Lote l - parcelas"; no modo 2, "ROL - parcelas" (forma 2b); Resultado. Item distribuído em duas linhas: [valor ou % | Modo | Arred.] e [Meses | Param.]. Indicador "k/T" no título.
+- % do T1: segue a estrutura (104,65 e −4,65). A resolução (p. 103) mostra 104,66 e −4,66; a soma dos nove % arredondados das colunas dá 104,66 e 100 − 104,66 = −4,66 (dedução, não está no material).
+- N dos testes: T1 com os itens do T1 do Bloco 2 e N = 19 (repasses no mês 19); T2 e T3 com o T4 do Bloco 2 (N = 18); T4 e T5 com o item fictício (N = 21).
+- T3 em dois cartões, com e sem corretagem na venda ao investidor: a Prova 2 de 2021 não diz se essa venda paga corretagem.
+- Modo 2: `cv_receita`, `cv_fluxo` e `cv_imp_col` = N zeros ("colunas não usadas").
+- Validação 4 ao pé da letra: lotes na forma 3 somam 100%, o que impede misturar a forma 3 com as outras.
+- Item com um único mês: o Lua passa método 0 ao `ci_dist`, que devolve o total exato.
+- Totais (% × preço) mandados ao `ci_dist` como texto, para a TI calcular em decimal: no Lua, 0,7 × 42.000 = 29.399,999999999996.
+
+Resultados informados pelo usuário — Student Software:
+- Três `_` no nome, na Calculator: `tst_a_b_c:=7` → 7; `tst_l_a_b:={1,10,100}`; `tst_l_a_b[2]` → 10 (captura de tela).
+
+Hipóteses ainda não testadas:
+- Três `_` numa coluna de planilha ligada e no `var.store` do Lua (confirmação no primeiro Enter da etapa 2).
+- Expressão em texto no argumento `tot` do `ci_dist` (só testada dentro da lista de percentuais, Bloco 3).
+
+Pendências:
+- Etapas 1, 2 e 3 do Bloco 4.
+
+Commit: entra no commit "Bloco 4: funcoes TI-Basic", junto com a etapa 1.
+
+## 2026-12-01 — Bloco 4, etapa 1: funções TI-Basic
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/04_bloco_receitas_vendas/04_bloco_receitas_vendas.tib` (uma linha, `cv_imp`, 618 caracteres, ASCII, conferido pelo hook).
+
+Decisões:
+- Só `cv_imp` no `.tib`: `ci_arred` e `ci_dist` já estão na biblioteca e não mudaram.
+- `cv_imp(rec,pct,met,mult,aju)`: imposto de cada mês com receita = `ci_arred(pct × receita)`; com ajuste, o último mês com receita recebe `pct × sum(rec)` − soma dos outros (regra 3 dos impostos da estrutura). Sem ajuste com `aju = 0` ou método 0, como no `ci_dist`. Receita toda zerada devolve zeros. Retorno `approx(-lista)`.
+- `If` dentro de `If` em linha (validado no Bloco 3), em vez de `and (... or ...)`, não testado.
+- `sum()` conferido no Reference Guide (verbete sum(), p. 186). Nomes da função, dos argumentos e das locais (`ultimo`, `ajusta` e os do `ci_dist`) conferidos no `reference-guide/INDEX.md`: nenhum é verbete.
+- Esperados do teste rápido gerados por simulação do algoritmo em frações exatas (Python, fora do projeto); o Teste 1 confere com a estrutura e com a p. 103 da resolução.
+
+Resultados informados pelo usuário — Student Software (colagem em `pcc3412`, salvar, Refresh Libraries; chamadas em outro documento):
+- Teste 1 (`{1,1,1}`): {0,0,0,0,0,−45,−45,−45,−44,0,0,0,0,0,−16,−16,−16,−15,−1438}; `sum` = −1680. Igual ao esperado.
+- Teste 2 (`{1,1,0}`): soma −1686. Igual ao esperado.
+- Teste 3 (`{0,1,1}`): {..., −44.4, −44.4, −44.4, −43.2, ..., −15.2, −15.2, −15.2, −14.88, −1443.12}. Igual ao esperado.
+- Teste 4 (receita zerada): {0,0,0}. Igual ao esperado.
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- `cv_imp` chamado pelo Lua com `math.eval` (etapa 2).
+- Tudo acima no aparelho.
+
+Pendências:
+- Etapa 2 (script Lua) e etapa 3 (bateria de testes) do Bloco 4.
+- Teste no aparelho.
+
+Commit: "Bloco 4: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).

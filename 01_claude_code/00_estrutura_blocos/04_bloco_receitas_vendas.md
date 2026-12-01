@@ -125,7 +125,7 @@ Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, c
 | `cv_prep_param` | lista | percentuais ou valores; `{}` no modo 1 |
 | `cv_prep_arr` | lista | arredondamento |
 | `cv_ppmg_tipo` | número | 0 = não tem, 1 = valor, 2 = % da RBV |
-| `cv_ppmg_valor` | número | valor (tipo 1) ou % da RBV (tipo 2) |
+| `cv_ppmg_valor` | número | valor (tipo 1) ou % da RBV em decimal (tipo 2, ex.: 0,045) |
 | `cv_ppmg_mes` | lista | meses |
 | `cv_ppmg_modo` | número | distribuição |
 | `cv_ppmg_param` | lista | percentuais ou valores |
@@ -137,12 +137,12 @@ Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, c
 |---|---|---|
 | `cv_nome_l` | texto | nome do lote |
 | `cv_forma_l` | número | 1 = valor total, 2 = unidades × preço unitário, 3 = % das unidades × preço total |
-| `cv_valor_l` | número | valor total (forma 1), nº de unidades (forma 2) ou % das unidades (forma 3) |
+| `cv_valor_l` | número | valor total (forma 1), nº de unidades (forma 2) ou % das unidades em decimal (forma 3, ex.: 0,70) |
 | `cv_unit_l` | número | preço unitário (forma 2) |
 | `cv_desc_l` | número | desconto (ex.: 0,05); 0 = sem desconto |
 | `cv_qtd_parc_l` | número | número de parcelas (1 a 3) |
 | `cv_ppm_tipo_l` | número | 0 = não tem, 1 = valor, 2 = % da RBV |
-| `cv_ppm_valor_l` | número | valor ou % da RBV |
+| `cv_ppm_valor_l` | número | valor (tipo 1) ou % da RBV em decimal (tipo 2, ex.: 0,045) |
 | `cv_ppm_mes_l` | lista | meses |
 | `cv_ppm_modo_l` | número | distribuição |
 | `cv_ppm_param_l` | lista | percentuais ou valores |
@@ -183,6 +183,7 @@ Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, c
 | `cv_prep_col` | lista | coluna do preparo (negativa) |
 | `cv_ppmg_col` | lista | coluna da pp&m geral (negativa) |
 | `cv_rec_l_p` | lista | coluna da parcela p do lote l (positiva) |
+| `cv_rlote_l` | lista | receita bruta do lote l: soma das parcelas do lote, mês a mês (positiva) |
 | `cv_ppm_col_l` | lista | coluna da pp&m do lote l (negativa) |
 | `cv_cor_col_l` | lista | coluna da corretagem do lote l (negativa) |
 | `cv_receita` | lista | soma das parcelas de todos os lotes, mês a mês |
@@ -218,7 +219,7 @@ Colunas e itens não usados = lista de N zeros.
 3. Cada parcela: `ci_dist` com total = % da parcela × preço do lote (com desconto), sinal positivo.
 4. Preparo e pp&m: `ci_dist` com o total (valor, ou % × RBV), sinal negativo.
 5. Corretagem do lote (se tiver): `ci_dist` com total = % × preço do lote (com desconto), sinal negativo.
-6. `cv_receita` = soma das parcelas de todos os lotes, mês a mês.
+6. `cv_rlote_l` = soma das parcelas do lote l, mês a mês; `cv_receita` = soma das parcelas de todos os lotes, mês a mês.
 7. `cv_fluxo` = `cv_receita` + preparo + pp&m + corretagens.
 8. Impostos (`cv_imp`), pela regra dos impostos, com sinal negativo.
 9. `cv_rec_liq` = `cv_fluxo` + `cv_imp_col`.
