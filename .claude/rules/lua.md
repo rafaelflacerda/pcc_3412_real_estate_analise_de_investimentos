@@ -2,7 +2,7 @@
 
 Comportamentos marcados como confirmados vieram de testes no projeto anterior (novembro de 2026).
 
-- O fonte fica em `01_claude_code/02_scripts_lua/<bloco>.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide). Não há interpretador Lua no Mac do projeto: a sintaxe só é conferida no Set Script.
+- O fonte fica em `01_claude_code/02_scripts_lua/<bloco>/<bloco>.lua`. O usuário cola no Script Editor do Student Software (Insert → Script Editor → Insert Script), clica em Set Script e depois salva o documento. Set Script não salva (Writing Lua Scripts Guide). Não há interpretador Lua no Mac do projeto: a sintaxe só é conferida no Set Script.
 - No Mac, o software da TI roda via Rosetta 2.
 - Erros e `print()` aparecem no Console do Tools Panel do Script Editor (Writing Lua Scripts, Using the Tools Panel, p. 5; Editing Scripts, p. 7). Quando algo falhar, peça ao usuário uma captura de tela do Console: copiar o Console não funcionou no Student Software (projeto anterior, 2026-11-24), e os manuais não dizem como copiar.
 - Fora do Script Editor, as chamadas de `print` são ignoradas (Lua API, 1.1, nota 2, p. 17, `00_documentacao_calculadora/md/lua-api/1.3-string-library.md`). No aparelho, só a tela mostra resultado: mostre na tela tudo o que for preciso para diagnosticar.

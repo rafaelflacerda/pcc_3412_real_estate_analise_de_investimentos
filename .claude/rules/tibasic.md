@@ -12,7 +12,7 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 
 ## Formato de colagem
 
-- O arquivo `01_claude_code/02_scripts_lua/<bloco>.tib` contém só linhas de colagem: uma definição por linha, na ordem de colagem (primeiro as funções que são chamadas por outras). Sem cabeçalho nem comentários no arquivo; a explicação vai no chat.
+- O arquivo `01_claude_code/02_scripts_lua/<bloco>/<bloco>.tib` contém só linhas de colagem: uma definição por linha, na ordem de colagem (primeiro as funções que são chamadas por outras). Sem cabeçalho nem comentários no arquivo; a explicação vai no chat.
 - Uma definição por linha, comandos separados por `:`, sem quebra de linha interna.
 - Sem comentários `©`: um comentário vai até o fim da linha e engole o resto do programa.
 - Sem `:` dentro de strings (troque por " -"). Strings sem acentos.

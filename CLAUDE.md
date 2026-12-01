@@ -12,7 +12,7 @@ a calculadora com programas criados por ele.
 | `00_documentacao_calculadora/pdf/` | os mesmos manuais em PDF | leitura |
 | `01_claude_code/00_estrutura_blocos/` | estrutura de cada bloco (entradas, variáveis, cálculo, testes) | leitura |
 | `01_claude_code/01_specs_lua/` | especificações do Lua (cores) | leitura |
-| `01_claude_code/02_scripts_lua/` | códigos gerados: TI-Basic (`.tib`), Lua (`.lua`) e testes (`_testes.md`) | leitura e escrita |
+| `01_claude_code/02_scripts_lua/` | códigos gerados, numa subpasta por bloco (`<bloco>/`): TI-Basic (`.tib`), Lua (`.lua`) e testes (`_testes.md`) | leitura e escrita |
 | `01_claude_code/03_registro/` | registro do trabalho (`registro.md`) | leitura e escrita |
 | `02_arquivos_calculadora/` | arquivos `.tns` criados pelo usuário | leitura |
 | `03_materiais_de_aula/` | slides, lista de casos e resolução oficial | leitura |
@@ -100,8 +100,10 @@ programar.
 
 ### Arquivos gerados
 
-- Salve em `01_claude_code/02_scripts_lua/`, com o nome do arquivo de
-  estrutura do bloco. Exemplo, para `02_bloco_contas_implantacao.md`:
+- Salve em `01_claude_code/02_scripts_lua/<bloco>/`, com o nome do arquivo de
+  estrutura do bloco (pasta e arquivos). Exemplo, para
+  `02_bloco_contas_implantacao.md`, na pasta
+  `01_claude_code/02_scripts_lua/02_bloco_contas_implantacao/`:
   - `02_bloco_contas_implantacao.tib`: funções TI-Basic, em linhas de colagem;
   - `02_bloco_contas_implantacao.lua`: script Lua;
   - `02_bloco_contas_implantacao_testes.md`: bateria de testes.
