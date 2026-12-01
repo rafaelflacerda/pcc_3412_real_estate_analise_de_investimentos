@@ -12,7 +12,12 @@ Comportamentos marcados como confirmados vieram de testes no projeto anterior (n
 - `math.eval` não está disponível durante a inicialização do script: só o chame dentro de eventos, por exemplo `on.enterKey`.
 - Ao montar expressões com números, troque o "e" da notação científica por `string.uchar(0xF000)` (Lua API Reference, Listing 12.1).
 - Sempre trate o retorno de `math.eval`: em caso de erro ele devolve `nil` e um código. Mostre uma mensagem na tela.
-- Chamar uma função de biblioteca por `math.eval("biblioteca\\nome(...)")` funciona no Student Software, e a lista devolvida pelo TI-Basic volta como tabela Lua de números (uma função devolveu 36 números; projeto anterior, 2026-11-24). **Pendente no aparelho.** Neste projeto: `math.eval("pcc3412\\nome(...)")`.
+- Chamar uma função de biblioteca por `math.eval("biblioteca\\nome(...)")` funciona no Student Software, e a lista devolvida pelo TI-Basic volta como tabela Lua de números (uma função devolveu 36 números; projeto anterior, 2026-11-24). **Pendente no aparelho.** Neste projeto: `math.eval("pcc3412\\nome(...)")`, validado no Student Software em 2026-11-30 (`pcc3412\\tst_dobra_1(k)` devolveu 2k).
+- Lista gravada pelo Lua e planilha, no mesmo problema (validado no Student Software em 2026-11-30, teste de pendências; pendente no aparelho):
+  - `var.store("nome", {n1, n2, ...})` cria uma lista que aparece numa coluna de Lists & Spreadsheet ligada a ela pela célula de fórmula (Var > Link To; Student Software Guidebook, p. 261);
+  - quando o Lua regrava a lista com `var.store`, a coluna ligada se atualiza sozinha;
+  - a lista precisa existir antes de ligar a coluna: grave-a uma vez pelo Lua antes de montar a planilha.
+- `var.store` e `var.recall` aceitam nomes com `_` no meio, inclusive mais de um `_` (`tst_total_2`). Validado no Student Software em 2026-11-30; pendente no aparelho.
 - Comportamento confirmado no Student Software (projeto anterior, 2026-11-24), pendente no aparelho:
   - a colagem multilinha no Script Editor preserva as quebras de linha (408 linhas coladas, Set Script sem erro);
   - um número com o "e" trocado por `string.uchar(0xF000)` é aceito pelo `math.eval` (`1e-05*2` deu `2e-05`);

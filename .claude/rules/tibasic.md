@@ -7,7 +7,7 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 - Nunca use nomes de comandos ou funções do sistema. Dois já causaram erro: `lim` (abreviação de limite) e `d` (derivada). Os sintomas são "Syntax" ou "Missing )" no lugar errado.
 - Variáveis locais em funções longas: nomes descritivos de 4 ou mais letras.
 - Nomes: no máximo 16 caracteres (objeto de biblioteca: 15), começam com letra e sem acentos. Maiúsculas e minúsculas são o mesmo nome.
-- `_` só no meio do nome: no início indica unidade (CAS) e no fim indica número complexo (Student Software Guidebook, p. 120). O uso de `_` no meio ainda não foi testado neste projeto; se falhar, os nomes perdem o `_`.
+- `_` só no meio do nome: no início indica unidade (CAS) e no fim indica número complexo (Student Software Guidebook, p. 120). `_` no meio do nome, inclusive mais de um `_` no mesmo nome (`tst_total_1`, `tst_dobra_1`), funciona na Calculator, numa coluna de Lists & Spreadsheet ligada a uma lista, num objeto `LibPub` chamado como `pcc3412\nome(...)` e no Lua (`var.store` e `var.recall`). Validado no Student Software em 2026-11-30 (teste de pendências); falta o aparelho.
 - Antes de adotar um nome novo, procure-o em `00_documentacao_calculadora/md/reference-guide/INDEX.md` (índice de verbetes do Reference Guide). Também são reservados, embora não saiam do índice: `lim`, `d` e `pi`. Se existir, troque.
 
 ## Formato de colagem
@@ -42,6 +42,7 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 
 - Documento `pcc3412.tns`, salvo na pasta MyLib (Mac: `Documents/TI-Nspire/MyLib`). As funções ficam no primeiro problema, definidas com `Define LibPub`. Depois de salvar: Refresh Libraries (Student Software Guidebook, p. 437–439).
 - Chamada de fora da biblioteca: `pcc3412\nome(...)`. No aparelho, a `\` sai com [shift] e depois [÷] (p. 439).
+- Uma função `LibPub` da `pcc3412` chamada pelo Lua com `math.eval("pcc3412\\nome(...)")` devolve o resultado ao Lua (`tst_dobra_1(k)` devolveu 2k). Validado no Student Software em 2026-11-30; falta o aparelho.
 
 ## Testes
 
