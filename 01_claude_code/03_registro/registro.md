@@ -183,3 +183,39 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 1: script Lua" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1, etapa 3: bateria de testes
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_contas_implantacao_testes.md`.
+
+Decisões:
+- Um cartão por caso da estrutura (T1 a T4), com o teste da validação 5 dentro do T3, como na estrutura.
+- Cada cartão manda digitar todos os campos, inclusive o Nome (`1`, `2` ou `3`), porque o script guarda o que foi digitado no caso anterior.
+- Esperado no script (legenda com TOTAL e %) e na planilha, linha a linha, colunas A a K; colunas E, F e G (sempre 0) citadas uma vez só.
+- Valores esperados gerados por simulação do algoritmo em frações exatas (Python, fora do projeto); conferem com os da estrutura. Os % de T3 e T4 não estão na estrutura: calculados pela regra dela (TOTAL do item / TOTAL das contas da implantação), e o cartão diz isso.
+- Ordem T1, T2, T3, T4 escolhida para testar também três hipóteses da etapa 2: lista vazia em `ci_param_i` (T1, conferida na Calculator), N de 17 para 18 (T2) e de 3 para 2 itens (T3).
+- Seção do aparelho só com as hipóteses que ele precisa confirmar, entre elas a tecla ÷ mandando `/` ao script (T1 e T2 usam `25/300`).
+
+Resultados informados pelo usuário — Student Software: todos os casos deram certo.
+- T1 a T4: script (faixa verde e legenda) e planilha iguais ao esperado.
+- `var.store` aceita lista vazia (`ci_param_1 = {}` na Calculator). **Candidato a regra.**
+- Coluna ligada se atualiza quando o Lua regrava a lista com outro tamanho (17 para 18 linhas). **Candidato a regra.**
+- Coluna ligada a uma lista de textos gravada pelo Lua (`ci_nomes`) mostra os textos. **Candidato a regra.**
+- Itens não usados: coluna zerada e "-" em `ci_nomes` (T3).
+- Validação 5: faixa vermelha com a diferença 100, nada gravado; a planilha manteve os valores do T3.
+
+Resultados — aparelho: não testado; o usuário fará depois.
+
+Hipóteses ainda não testadas (aparelho):
+- Tab, setas e enter chegam ao script.
+- Vírgula, ponto e ÷ (como `/`) chegam pelo `on.charIn`.
+- Tecla del apaga o último caractere.
+- Layout cabe na tela, sem corte.
+- Todos os resultados de T1 a T4 repetidos no aparelho.
+
+Pendências:
+- Rodar a bateria no aparelho e anotar na tabela de resultados do cartão.
+- Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 (usuário).
+
+Commit: "Bloco 1: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
