@@ -13,13 +13,15 @@ a calculadora com programas criados por ele.
 | `01_claude_code/00_estrutura_blocos/` | estrutura de cada bloco (entradas, variáveis, cálculo, testes) | leitura |
 | `01_claude_code/01_specs_lua/` | especificações do Lua (cores) | leitura |
 | `01_claude_code/02_scripts_lua/` | códigos gerados: TI-Basic (`.tib`), Lua (`.lua`) e testes (`_testes.md`) | leitura e escrita |
+| `01_claude_code/03_registro/` | registro do trabalho (`registro.md`) | leitura e escrita |
 | `02_arquivos_calculadora/` | arquivos `.tns` criados pelo usuário | leitura |
 | `03_materiais_de_aula/` | slides, lista de casos e resolução oficial | leitura |
 | `04_provas_antigas/` | provas de anos anteriores | leitura |
 
-- Crie e altere arquivos somente em `01_claude_code/02_scripts_lua/`. As
-  outras pastas, este arquivo e `.claude/` são só de leitura. Se a tarefa
-  exigir mudar algo ali, pare e peça ao usuário.
+- Crie e altere arquivos somente em `01_claude_code/02_scripts_lua/` e
+  `01_claude_code/03_registro/`. As outras pastas, este arquivo e `.claude/`
+  são só de leitura. Se a tarefa exigir mudar algo ali, pare e peça ao
+  usuário.
 - Não crie arquivos nem pastas na raiz.
 - Arquivos `.tns` são binários: você não consegue ler. O usuário cria os
   documentos no TI-Nspire CX Student Software (macOS) e transfere para a
@@ -124,23 +126,29 @@ Espere o usuário confirmar cada etapa antes de seguir para a próxima.
 - Nomes: os da estrutura do bloco. Variável até 16 caracteres; objeto de
   biblioteca até 15; `_` só no meio do nome; sem acentos; sem nome do sistema
   (conferir em `00_documentacao_calculadora/md/reference-guide/INDEX.md`).
-- Uso de `_` nos nomes: ainda não testado. Se o teste falhar, os nomes perdem
-  o `_` (ex.: `ci_total_1` → `citotal1`).
+- Uso de `_` nos nomes: confirmado no Student Software; falta o aparelho.
 - Cores do Lua: só as de `01_claude_code/01_specs_lua/01_cores_dracula.md`,
   com `gc:setColorRGB(r, g, b)`.
 - Fonte Lua em ASCII puro (ver `.claude/rules/lua.md`). Textos com acento
   usam `string.uchar(...)` ou ficam sem acento.
 - Código simples: só o que a estrutura do bloco pede.
 
-### Antes do primeiro bloco
+## Registro do trabalho
 
-Gere um cartão de teste, sem nenhuma função dos blocos, para confirmar:
-
-1. `_` no meio dos nomes, em Calculator, planilha, biblioteca e Lua
-   (pendência 4 do Bloco 1);
-2. uma lista gravada pelo Lua com `var.store` aparece numa coluna da planilha
-   ligada a ela;
-3. a planilha se atualiza sozinha quando o Lua regrava a lista.
+- Mantenha `01_claude_code/03_registro/registro.md`. Ao fim de cada etapa,
+  acrescente uma entrada no fim do arquivo; nunca apague nem reescreva
+  entradas anteriores.
+- Cada entrada tem: data, bloco e etapa; arquivos criados ou alterados;
+  decisões e o motivo; hipóteses ainda não testadas; resultados dos testes
+  informados pelo usuário (dizendo se foi no Student Software ou no
+  aparelho); pendências; hash e mensagem do commit.
+- Registre só fatos e decisões, em frases curtas. Não repita o código.
+- Resultados confirmados que deveriam virar regra em `.claude/rules/` vão
+  marcados como "candidato a regra", para o usuário atualizar as regras.
+- O registro entra no mesmo commit da etapa.
+- O registro é exceção à regra de não criar markdown.
+- Um hook (`.claude/hooks/exigir_registro.py`) bloqueia o `git commit` sem o
+  registro. Se o commit for bloqueado, atualize o registro; não contorne o hook.
 
 ## Git
 
@@ -149,9 +157,9 @@ Gere um cartão de teste, sem nenhuma função dos blocos, para confirmar:
 - Antes de cada commit e de cada push, peça a aprovação do usuário, mostrando
   os arquivos incluídos e a mensagem do commit.
 - Inclua só os arquivos que você criou ou alterou em
-  `01_claude_code/02_scripts_lua/`, com `git add` e o caminho de cada arquivo.
-  Nunca use `git add -A` nem `git add .`: o usuário pode ter alterações
-  próprias ainda não commitadas.
+  `01_claude_code/02_scripts_lua/` e `01_claude_code/03_registro/`, com
+  `git add` e o caminho de cada arquivo. Nunca use `git add -A` nem
+  `git add .`: o usuário pode ter alterações próprias ainda não commitadas.
 - Mensagem do commit em português, dizendo o bloco e a etapa. Exemplo:
   `Bloco 1: funcoes TI-Basic`.
 
