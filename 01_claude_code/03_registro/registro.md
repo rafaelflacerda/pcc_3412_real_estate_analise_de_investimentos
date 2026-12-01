@@ -827,3 +827,26 @@ Pendências:
 - Usuário: revisar o manual e, se quiser, completar a seção 8.
 
 Commit: "Bloco 2: manual de uso" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1 (parâmetros de atratividade): manual de uso
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_parametros_atratividade/01_bloco_parametros_atratividade_manual.txt`.
+
+Decisões:
+- Autorização do usuário, só nesta tarefa, para criar um arquivo de explicação, apesar da regra do CLAUDE.md.
+- Texto em ASCII puro (conferido com grep e `file`), para colar também numa página Notes da calculadora.
+- O manual descreve o código atual (`.lua` e `.tib`). Sem divergência de comportamento entre código e estrutura. Diferenças avisadas no chat: rótulos `pa_rot_ref` e `pa_rot_tat` fora da estrutura (aprovados na etapa 2); na origem 2, `pa_mult_ref` = 1 e `pa_ipca_ref` = inflação adiante são gravados; validações extras (m > 0, 0 ≤ p < 100, método 0 a 3); no T5 da estrutura, a tat efetiva está como 17,29, e a fórmula dá 17,2845 (17,28 na tela).
+- Linhas do quadro conferidas nas páginas 78, 112 e 123 da Resolução Completa, abertas como imagem.
+- Bloco 1 sozinho no problema 1 de `bloco_01.tns`, sem N e sem depender de outro bloco; a ef liq vai digitada no Bloco 5, que está em outro documento.
+- Conferência rápida com o T1 da bateria (Caso 6, p. 112), mais um teste de erro de origem.
+- A seção 8 do pedido chegou cortada ("os erros"); escrita com os erros mais prováveis de digitação, origem, base e p.
+
+Hipóteses ainda não testadas:
+- Teclas e layout no aparelho, marcados como hipótese no manual.
+- Colagem do manual numa página Notes.
+
+Pendências:
+- Usuário: revisar o manual e, se quiser, completar a seção 8.
+
+Commit: "Bloco 1: manual de uso" (hash no `git log`; o registro entra no próprio commit).

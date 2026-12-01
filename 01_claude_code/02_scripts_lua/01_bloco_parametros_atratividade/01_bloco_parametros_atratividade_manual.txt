@@ -1,0 +1,301 @@
+MANUAL DO BLOCO 1 - PARAMETROS DE ATRATIVIDADE
+
+Este manual descreve o que o script faz hoje (arquivos 01_bloco_parametros_atratividade.lua e .tib).
+
+==================================================
+1. PARA QUE SERVE
+==================================================
+
+Preenche o quadro "parametros de atratividade": a taxa para investimento isento de risco (bruta e depois de impostos, nominal e efetiva) e ate 3 taxas de atratividade (tat), cada uma com a sua equivalencia bruta.
+Exemplos do quadro: Caso 6 (Resolucao Completa, p. 112), Caso 7 (p. 123) e Caso 5 (p. 78, taxas de juros do financiamento).
+
+Este bloco nao tem valores em R$. So tem taxas, todas em % ao ano, no conceito de equivalente anual.
+- Taxa nominal: em reais correntes, inclui a inflacao.
+- Taxa efetiva: na moeda da base, acima do Ipca, sem a inflacao.
+- Bruta: antes dos impostos. Depois de impostos (liq): com o IR descontado.
+
+==================================================
+2. ANTES DE USAR
+==================================================
+
+Documento e problema:
+- O script e a planilha ficam no problema 1 do documento bloco_01.tns.
+- O Bloco 1 fica sozinho no bloco_01.tns. Ele nao esta nos documentos bloco_02 a bloco_05.tns.
+
+Blocos que precisam estar calculados antes: nenhum.
+- Este bloco nao usa N nem meses. Nao depende do Bloco 2.
+- O Bloco 5 usa a taxa ef liq daqui como TC. Como ele fica em outro documento, voce digita o valor la (ver secao 8).
+
+Biblioteca pcc3412:
+- Documento pcc3412.tns na pasta MyLib, com as funcoes pa_arred, pa_calcref e pa_calctat (Define LibPub).
+- pa_calctat chama pa_arred. Sem pa_arred na biblioteca, o calculo das tat falha.
+- Depois de copiar a biblioteca, atualize as bibliotecas (Refresh Libraries). No computador, isso foi feito e validado. No aparelho, ainda nao foi testado.
+
+==================================================
+3. TELAS E CAMPOS
+==================================================
+
+As telas sao: Referencia (titulo "Bloco 1 - Referencia"), Taxas de atratividade e Resultado.
+Os quadradinhos no canto superior direito mostram em qual das 3 telas voce esta.
+A linha de baixo da tela mostra a ajuda do campo com foco.
+
+Regras gerais:
+- Taxas em %, como 12.5 (12,5% a.a.). Nunca em decimal (0.125).
+- Decimal com ponto (12.5), nunca com virgula. A virgula so aparece no campo Arred.
+- Cada campo pode receber uma conta, que a calculadora resolve (ex.: 14+3.2).
+- Campo vazio vale o padrao, que aparece entre parenteses dentro do campo.
+- O campo guarda o que foi digitado antes. Ao entrar num campo, o primeiro caractere digitado apaga o conteudo inteiro e comeca de novo.
+
+--- Tela Referencia ---
+
+Campo "Origem"
+- O que e: o tipo da taxa de mercado que o enunciado da.
+  1 = nominal bruta, inclui inflacao (CDI, Selic, taxa referencial de juros).
+  2 = efetiva bruta, sem inflacao, moeda da base (Tesouro IPCA, NTN-B).
+- Formato: 1 ou 2.
+- Vazio: nao tem padrao. Enter da erro.
+- Com 2, os campos Mult. ref. e Infl. ref. somem da tela e sao ignorados.
+- Exemplo: Caso 6, CDI = 1 e Tesouro IPCA = 2 (Resolucao Completa, p. 112). Caso 7, Tesouro IPCA = 2 (p. 123).
+
+Campo "Taxa ref."
+- O que e: a taxa de mercado informada, bruta (antes do IR), em % ao ano.
+  Na origem 1 e nominal. Na origem 2 e efetiva (moeda da base).
+- Formato: % como 12.5.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 6, taxa CDI = 12.5 (p. 112). Caso 7, Tesouro IPCA 2032 bruta, efetiva = 6 (p. 123).
+
+Campo "Mult. ref." (so na origem 1)
+- O que e: multiplo aplicado sobre a taxa nominal informada.
+- Formato: numero, como 1 ou 0.95. Nao e %.
+- Vazio: vale 1.
+- Some da tela na origem 2.
+- Exemplo: Caso 6, multiplo da taxa CDI para taxa de risco zero = 1 (p. 112).
+
+Campo "Inflacao"
+- O que e: inflacao arbitrada adiante (i), pelo Ipca, em % ao ano. E a inflacao usada para passar de efetiva para nominal e vice-versa.
+- Formato: % como 4.5.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 7, arbitragem da inflacao adiante = 4 (p. 123). Caso 5, inflacao arbitrada no ciclo da analise = 4 (p. 78).
+
+Campo "Infl. ref." (so na origem 1)
+- O que e: inflacao embutida na taxa nominal informada (i0), em % ao ano. So e diferente da Inflacao quando o enunciado da as duas.
+- Formato: % como 5.5.
+- Vazio: vale o mesmo que o campo Inflacao.
+- Some da tela na origem 2.
+- Exemplo: Caso 5, inflacao reconhecida em ciclo de 12 meses pelo Ipca = 5.5, com inflacao adiante 4 (p. 78). Caso 6, CDI: vazio, porque a inflacao implicita e a adiante sao 4.5 (p. 112).
+
+Campo "IR"
+- O que e: aliquota do imposto sobre o rendimento, em %.
+- Formato: % como 15 (nunca 0.15).
+- Vazio: vale 15.
+- Exemplo: Caso 6 e Caso 7, depois de impostos de 15,0% (p. 112 e p. 123): vazio. Caso 5, taxas de juros do financiamento: 0, como no teste T4 da estrutura do bloco (o quadro de p. 78 nao desconta imposto).
+
+--- Tela Taxas de atratividade ---
+
+A tela e uma grade: Qtd tat em cima, uma linha por tat (tat 1, tat 2, tat 3) com as colunas Mult, Base e p (%), e Arred. embaixo.
+
+Campo "Qtd tat"
+- O que e: quantas taxas de atratividade calcular.
+- Formato: inteiro de 1 a 3.
+- Vazio: nao tem padrao. Enter da erro.
+- So as linhas tat ate a Qtd recebem dados. As outras ficam apagadas (rotulo cinza, sem caixas) e a Tab as pula. Com Qtd vazia ou invalida, as tres ficam apagadas.
+- Exemplo: Caso 7, tatS, tatAI e tatE = 3 (p. 123). Caso 5, duas faixas de financiamento = 2 (p. 78).
+
+Campo "Mult" (um por tat)
+- O que e: multiplo evidenciado no mercado, aplicado sobre a taxa depois de impostos da referencia.
+- Formato: numero maior que 0, como 1.45. Nao e %.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 7, tatS = 1.45, tatAI = 1.7, tatE = 3.5 (p. 123). Caso 5, 1.65 e 2 (p. 78).
+
+Campo "Base" (um por tat)
+- O que e: sobre qual taxa da referencia o multiplo e aplicado.
+  1 = nominal depois de impostos (nom liq). Depois, a tat efetiva sai da nominal, tirando a inflacao adiante.
+  2 = efetiva depois de impostos (ef liq). Depois, a tat nominal sai da efetiva, somando a inflacao adiante.
+- Formato: 1 ou 2.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 5, base 1: "o multiplo e aplicado sobre a TRJ nominal em reais" (p. 78). Caso 7, base 2 (p. 123; base escolhida na estrutura do bloco).
+
+Campo "p (%)" (um por tat)
+- O que e: soma, em %, das contas que saem da receita bruta (impostos, contas de comercializacao, contas de gestao...). Serve so para a equivalencia bruta.
+- Formato: % como 17.2, de 0 ate menos de 100.
+- Vazio: vale 0. Com 0, eq bruta = tat arredondada.
+- Exemplo: Caso 7, tatS e tatAI = 17.2 (14,0 de contas operacionais e de gestao em FII + 0,00 de impostos em FII + 3,20 de FRA, segundo a estrutura do bloco). tatE = 14.73 (impostos de 6,73% + contas de comercializacao de 8,00%, p. 123).
+
+Campo "Arred."
+- O que e: arredondamento da tat efetiva e da eq bruta, em dois numeros: metodo,multiplo.
+  metodo: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais proximo (a metade vai para cima).
+  multiplo: em pontos percentuais. 0.1 = de 0,1 em 0,1 ponto.
+- Formato: dois numeros separados por virgula, sem chaves: 1,0.1
+- Vazio: vale 1,0.1 (para cima, de 0,1 em 0,1 ponto).
+- Com metodo 0, o multiplo e ignorado (pode ser 0).
+- Exemplo: Caso 7, tatS efetiva 6,558 vira 6,6 (p. 123). Caso 5, 12,666 vira 12,70 (p. 78). Os dois com o padrao.
+
+--- Tela Resultado ---
+
+Nao tem campos. Antes do primeiro calculo, mostra "Enter: calcula e grava as listas pa_*".
+
+==================================================
+4. COMO NAVEGAR
+==================================================
+
+Student Software (Mac), validado:
+- Tab ou seta para baixo: proximo campo. No ultimo campo, passa para a tela seguinte.
+- Shift+Tab ou seta para cima: campo anterior. No primeiro campo, volta para o ultimo campo da tela anterior.
+- Seta para a esquerda e para a direita: tela anterior e seguinte. Da ultima tela volta para a primeira, e vice-versa.
+- Enter: valida e calcula, de qualquer tela.
+- Tecla de apagar: apaga o ultimo caractere. Apague tudo para voltar o campo ao padrao.
+- Sinal negativo: nenhum campo deste bloco precisa de numero negativo. Se precisar, e o hifen.
+
+Aparelho (TI-Nspire CX II), tudo hipotese, ainda nao testado com este script:
+- tab, as setas do touchpad e enter devem funcionar como no Mac.
+- shift e depois tab deve voltar um campo.
+- del deve apagar o ultimo caractere.
+- ctrl e depois del (Clear) deve limpar o campo inteiro.
+- As teclas de ponto e de virgula precisam chegar ao script.
+- Sinal negativo: nao e necessario neste bloco. Nao se sabe o que a tecla (-) manda ao script.
+- Confira tudo isso no aparelho antes da prova (secao 7).
+
+==================================================
+5. RESULTADO
+==================================================
+
+Depois do Enter, se tudo estiver certo, o script vai para a tela Resultado e mostra a faixa verde "Calculado. Listas pa_* gravadas."
+Todas as taxas da tela estao em % ao ano, com duas casas. A planilha tem todas as casas.
+
+Linha "Referencia" (taxa para investimento isento de risco), quatro colunas:
+- ef bruta: efetiva (moeda da base), bruta.
+- nom bruta: nominal (inclui a inflacao adiante), bruta.
+- nom liq: nominal, depois de impostos.
+- ef liq: efetiva (moeda da base), depois de impostos.
+
+Linhas "tat 1" a "tat 3", quatro colunas:
+- nom: tat nominal (inclui a inflacao adiante), depois de impostos, sem arredondar.
+- ef: tat efetiva (moeda da base), depois de impostos, sem arredondar.
+- arred: tat efetiva, depois de impostos, arredondada pelo campo Arred. E a tat do quadro.
+- eq bruta: equivalencia bruta, efetiva (moeda da base) = arred / (1 - p), arredondada pelo mesmo metodo. E calculada sobre a tat ja arredondada.
+
+Embaixo, a legenda resume isso.
+
+Planilha (Lists & Spreadsheet, mesmo problema), colunas ligadas as listas:
+- A pa_rot_ref: rotulos ef bruta, nom bruta, nom liq, ef liq.
+- B pa_ref: as quatro taxas da referencia.
+  B1 ef bruta. Linha "taxa referencial de juros na data base, efetiva acima do Ipca" (Caso 5, 6,16, p. 78). Na origem 2 e a propria taxa digitada.
+  B2 nom bruta. No Caso 6, CDI, e a taxa CDI de 12,50 (p. 112), porque a inflacao implicita e igual a adiante.
+  B3 nom liq. Linha "taxa CDI depois de impostos de 15,0%" (Caso 6, 10,63, p. 112) ou "Tesouro IPCA para a referencia de inflacao adiante, depois de impostos" (Caso 7, 8,70, p. 123).
+  B4 ef liq. Linha "taxa CDI, depois de impostos, efetiva acima do Ipca" (Caso 6, 5,86, p. 112) ou "Tesouro IPCA ... efetiva, depois de impostos" (Caso 7, 4,52, p. 123).
+- C pa_rot_tat: tat 1, tat 2, tat 3 (uma linha por tat).
+- D pa_tat_nom: tat nominal. Linha "taxa nominal" do Caso 5 (17,17, p. 78).
+- E pa_tat_ef: tat efetiva sem arredondar. Nao aparece no quadro.
+- F pa_tat_arr: tat efetiva arredondada. Linha "taxa de atratividade setorial | tatS | depois de impostos" (Caso 7, 6,6%, p. 123) ou "taxa efetiva" (Caso 5, 12,70%, p. 78).
+- G pa_eq_bruta: linha "equivalencia bruta da tatS" (Caso 7, 8,0%, p. 123).
+
+No quadro da prova, estes valores sao linhas de um quadro de uma coluna, nao colunas.
+O numero de casas na planilha depende do formato de exibicao do documento. Um inteiro pode aparecer como 6.
+A formula da equivalencia bruta nao esta nos materiais. E uma reconstrucao da estrutura do bloco que reproduz os tres valores oficiais do Caso 7 (p. 123).
+
+O script tambem grava as entradas, ja com os padroes: pa_origem, pa_taxa_ref, pa_mult_ref, pa_taxa_ipca, pa_ipca_ref, pa_ir, pa_qtd_tat, pa_mult, pa_base, pa_desp, pa_arr. Na origem 2, pa_mult_ref = 1 e pa_ipca_ref = Inflacao.
+Na Calculator do mesmo problema, pa_ref[4] mostra a ef liq com todas as casas.
+
+==================================================
+6. MENSAGENS
+==================================================
+
+Faixa vermelha = nada foi calculado nem gravado (exceto "Nao gravou"). O foco vai para o campo com problema. A faixa some quando voce digita.
+
+"Origem deve ser 1 ou 2"
+- Origem vazia ou diferente de 1 e 2. Corrija na tela Referencia.
+
+"Taxa ref.: falta valor ou valor invalido"
+- Taxa vazia, com virgula ou com letra. Digite a taxa em %, com ponto.
+
+"Mult. ref.: valor invalido"
+- Algo que nao e numero. Corrija ou apague tudo para valer 1.
+
+"Inflacao: falta valor ou valor invalido"
+- Inflacao vazia ou invalida. Digite em %, com ponto.
+
+"Infl. ref.: valor invalido"
+- Algo que nao e numero. Corrija ou apague tudo para valer a inflacao adiante.
+
+"IR: valor invalido"
+- Algo que nao e numero. Corrija ou apague tudo para valer 15.
+
+"Qtd tat deve ser inteiro de 1 a 3"
+- Qtd vazia, zero, maior que 3 ou com decimal. Corrija na tela Taxas de atratividade.
+
+"tat k: falta o multiplo ou valor invalido"
+- Mult da linha tat k vazio ou invalido.
+
+"tat k: multiplo deve ser > 0"
+- Mult zero ou negativo.
+
+"tat k: base deve ser 1 ou 2"
+- Base vazia ou diferente de 1 e 2.
+
+"tat k: p deve ser de 0 a menos de 100"
+- p negativo, 100 ou mais, ou invalido. Digite em %, como 17.2.
+
+"Arred.: digite metodo,multiplo"
+- Arred. sem os dois numeros, com chaves ou com virgula a mais. Digite 1,0.1 ou apague tudo para valer o padrao.
+
+"Arred.: metodo deve ser 0, 1, 2 ou 3"
+- O primeiro numero de Arred. esta errado.
+
+"Arred.: multiplo deve ser > 0"
+- Metodo 1, 2 ou 3 com multiplo zero ou negativo.
+
+"Erro no pa_calcref, codigo X"
+"tat k: erro no pa_calctat, codigo X"
+- A biblioteca nao respondeu. Causa provavel: pcc3412 fora da MyLib, sem pa_calcref, pa_calctat ou pa_arred, ou bibliotecas nao atualizadas. Confira e atualize as bibliotecas.
+
+"Nao gravou: (nomes das listas)"
+- O calculo foi feito, mas as listas citadas nao foram gravadas. A planilha pode estar com valores antigos nessas colunas. Anote e calcule de novo.
+
+"ERRO Lua: ..."
+- Erro interno do script. Tire uma foto da tela e, no computador, veja o Console do Script Editor.
+
+Faixa verde "Calculado. Listas pa_* gravadas."
+- Tudo certo. Confira a tela Resultado e a planilha.
+
+O programa nao confere se as taxas, a inflacao e o IR fazem sentido (por exemplo, IR de 150). Confira os valores digitados.
+
+==================================================
+7. CONFERENCIA RAPIDA (T1, Caso 6, CDI, Resolucao Completa, p. 112)
+==================================================
+
+Tela Referencia: Origem 1; Taxa ref. 12.5; Mult. ref. vazio; Inflacao 4.5; Infl. ref. vazio; IR vazio.
+Tela Taxas de atratividade: Qtd tat 1; tat 1: Mult 1, Base 1, p vazio; Arred. vazio.
+(A tat 1 e neutra: com ela, a tat nominal tem de ser igual a nom liq, e a tat efetiva igual a ef liq.)
+
+Enter.
+
+Esperado na tela Resultado (faixa verde):
+Referencia: 7.66  12.50  10.63  5.86
+tat 1:     10.63   5.86   5.90  5.90
+
+Oficial: 10,63 e 5,86 (p. 112). Se aparecer 10.62 no lugar de 10.63, o script colado e uma versao antiga.
+
+Esperado na planilha:
+- B: 7.6555, 12.5, 10.625, 5.86124.
+- D a G, linha 1: 10.625, 5.86124, 5.9, 5.9.
+
+Teste de erro: na tela Referencia, troque a Origem para 3. Enter. Deve aparecer "Origem deve ser 1 ou 2" em vermelho, com o foco na Origem. Volte para 1.
+
+Para conferir tambem a equivalencia bruta, rode o T3a do arquivo de testes (Caso 7, p. 123: 6,6 / 8,0; 7,7 / 9,3; 15,9 / 18,7).
+
+==================================================
+8. CUIDADOS NA PROVA
+==================================================
+
+- Origem trocada: CDI, Selic e taxa referencial de juros sao origem 1 (nominal). Tesouro IPCA (NTN-B) e origem 2 (efetiva). Com a origem errada, toda a referencia sai errada.
+- Taxa em decimal em vez de %: digite 12.5, nunca 0.125. Vale para Taxa ref., Inflacao, Infl. ref., IR e p. O programa aceita 0.15 no IR e 0.172 no p sem dar erro, e o resultado sai errado.
+- Mult em %: o multiplo e um numero (1.45), nao 145.
+- Decimal com virgula: use ponto. A virgula so separa metodo e multiplo no Arred.
+- Inflacao implicita diferente da adiante: se o enunciado der as duas (Caso 5), preencha a Infl. ref. Se nao, deixe vazia.
+- Base errada: confira no enunciado se o multiplo vai sobre a taxa nominal (base 1) ou sobre a efetiva (base 2).
+- p da equivalencia bruta: e a soma, em %, das contas que saem da receita bruta para aquela tat. Cada tat pode ter um p diferente (Caso 7: 17.2 para tatS e tatAI, 14.73 para tatE).
+- Caso 7, tatE: o enunciado traz 0,00% de impostos e de contas de comercializacao, e a resolucao traz 6,73% e 8,00% (p. 123). Na prova, use os dados do enunciado da prova.
+- Campos guardam o calculo anterior: confira todos, principalmente p e Arred. Um campo escondido (Mult. ref. e Infl. ref. na origem 2) volta com o valor antigo quando voce troca para a origem 1.
+- A tela Resultado so muda com Enter. Se voce mudou um campo, aperte Enter de novo antes de copiar os valores.
+- A tela mostra duas casas. Para levar a ef liq ao Bloco 5 (TC), use todas as casas: coluna B, linha 4, ou pa_ref[4] na Calculator. No Caso 6, Tesouro, 6.22308 e nao 6.22.
+- Nada foi testado no aparelho ainda: faca a conferencia da secao 7 no aparelho antes da prova.
