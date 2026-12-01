@@ -100,3 +100,43 @@ Pendências:
 - Pendência 3 do Bloco 1 (nome do item no cabeçalho da coluna) não entrou neste teste.
 
 Commit: "Teste de pendencias: cartao de teste e registro" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1, etapa 1: funções TI-Basic
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_contas_implantacao.tib` (`ci_arred` e `ci_dist`, nessa ordem de colagem).
+
+Decisões:
+- "Mais próximo" com `mult*floor(v/mult+1/2)`, sem `round()`: o verbete não diz como trata a metade e, sem `digits`, arredonda a 12 algarismos significativos, não ao inteiro (Reference Guide, p. 160). Como v é positivo antes da troca de sinal, a metade vai para cima (825,5 → 826).
+- "Para cima" com `ceiling` e "para baixo" com `floor` (Reference Guide, p. 25 e 76). Método exato devolve v.
+- `ci_arred` com um `If ... EndIf` e um `Return` por método, sem `ElseIf`, que não está nas regras de colagem.
+- Mês do ajuste = `max(meses)` (Reference Guide, p. 116): vale para meses fora de ordem e não contínuos.
+- Ajuste só se `aju=1`, método diferente de exato e modo diferente de 3, conforme a seção "Arredondamento" da estrutura.
+- Lista montada com `newList(n)` e soma de `seq(when(cont=mes,valor,0),cont,1,n)` (p. 125, 164 e 205). Não usei `lista[i]:=valor` porque a atribuição a elemento não está nos manuais. A leitura `meses[indx]` está no exemplo `Ans[2]` de `zeros()` (p. 207).
+- Contas exatas e `approx()` só no retorno: na Calculator, a CAS mantém frações (25/300·18000 = 1500 exato) até o `ceiling`; o retorno sai em decimais, como a planilha e o Lua recebem (Reference Guide, p. 17).
+- Mantida `tst_dobra_1` na biblioteca até a Parte B do cartão de pendências no aparelho. Para apagar depois: `DelVar tst_dobra_1` no problema 1, salvar e Refresh Libraries (Reference Guide, p. 53; remover objeto `LibPub` com `DelVar` é dedução, a confirmar).
+- Valores esperados de T1 a T4 conferidos antes da entrega com uma simulação do algoritmo em frações exatas (Python, fora do projeto).
+
+Resultados informados pelo usuário — Student Software:
+- Colagem das duas linhas na Calculator do problema 1 de `pcc3412`, salvar e Refresh Libraries: certo.
+- T1 a T4, as dez chamadas de `pcc3412\ci_dist(...)`: todas iguais ao esperado.
+- `pcc3412\ci_arred(825.5,3,1)` = 826.
+- Meses fora de ordem `{6,1,5,2,4,3}` deram a mesma lista do terreno do T2.
+- Percentuais em decimal (`approx({26/300,...})`, como chegam pelo Lua) com `ceiling`: −1560, sem resíduo.
+- `For` em linha numa `Func` funciona. **Candidato a regra.**
+- `seq()` com variável `Local` dentro de `Func`, e `when()` dentro de `seq()`, funcionam. **Candidato a regra.**
+- `{}` (lista vazia) aceito como argumento de função de biblioteca. **Candidato a regra.**
+- `-lista` (sinal negativo digitado como hífen) colado sem erro. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Todas as chamadas acima no aparelho.
+- `DelVar` remove um objeto `LibPub` da biblioteca.
+- Pelo Lua (`math.eval` em modo aproximado), outros percentuais em decimal podem deixar resíduo antes do `ceiling`; só o caso 26/300 foi testado.
+
+Pendências:
+- Etapa 2 (script Lua) e etapa 3 (bateria de testes) do Bloco 1.
+- Teste no aparelho.
+
+Commit: "Bloco 1: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
