@@ -657,3 +657,34 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 4: script Lua" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 4, etapa 3: bateria de testes
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/04_bloco_receitas_vendas/04_bloco_receitas_vendas_testes.md` (786 linhas).
+
+Decisões:
+- Um cartão por caso da estrutura: T1, T2, T3 em dois cartões (T3a com corretagem, T3b sem; decisão c), T4 e T5. Mais a variante do T1 com preços na forma 3, que a estrutura dá como alternativa.
+- Bloco 2 antes de cada teste, com o N do prazo inteiro: T1 e variante com os itens do Caso 6 e N = 19; T2, T3a e T3b com o T4 do Bloco 2 (N = 18); T4 e T5 com o item fictício (N = 21).
+- Ordem escolhida para testar também a planilha encolhendo (19 → 18) e crescendo (18 → 21), os campos que apagam e acendem, e o caminho de erro (`error`/`pcall`): no T2, Impostos `4` antes de `0.04`, com faixa vermelha esperada e nada gravado.
+- Cada cartão traz todos os campos que mudam em relação ao teste anterior, a tela Resultado, a página "quadro" linha a linha (A a J) e as colunas K a M. Da página "detalhe", ainda não montada, só as linhas de AI a AK com TOTAL diferente de 0.
+- Conferências na Calculator, em blocos próprios: `cv_rec_1_2`, `cv_preco_1`, `cv_rbv`, `cv_ppmg_col`, `cv_preco_2`, `cv_rol_col_1`.
+- Esperados gerados por simulação do algoritmo da estrutura em frações exatas (Python, fora do projeto); as tabelas mês a mês foram inseridas no cartão pela própria simulação, sem transcrição à mão. T1 confere com a p. 103 (salvo 104,65 e −4,65, decisão a); T2, T3a e T3b conferem com a estrutura; T4 e T5 com a ROL de 29.300. Os % de T2 a T5 saem da regra da estrutura, sem gabarito.
+
+Resultados informados pelo usuário:
+- Bateria ainda não rodada. Commit e push feitos a pedido do usuário antes do teste, para guardar o cartão.
+
+Hipóteses ainda não testadas:
+- Todos os cartões (T1 já conferido na etapa 2, só a tela Resultado e a página "quadro").
+- Caminho de erro (`error`/`pcall`) e validações.
+- Modo 2, preços nas formas 2 e 3, pp&m tipo 2, desconto.
+- Página "detalhe" com 37 colunas.
+- Tudo no aparelho.
+
+Pendências:
+- Rodar a bateria no Student Software e anotar na tabela de resultados; acrescentar uma entrada com os resultados.
+- Terminar a página "detalhe" (usuário).
+- Teste no aparelho.
+- Atualizar `.claude/rules/` com os candidatos a regra do Bloco 4 (usuário).
+
+Commit: "Bloco 4: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
