@@ -1,0 +1,277 @@
+MANUAL DO BLOCO 2 - CONTAS DA IMPLANTACAO
+
+Este manual descreve o que o script faz hoje (arquivos 02_bloco_contas_implantacao.lua e .tib).
+
+==================================================
+1. PARA QUE SERVE
+==================================================
+
+Monta o quadro "fluxo do orcamento da implantacao": uma coluna por item de custo (terreno, projetos, construcao...), a coluna "contas da implantacao" (soma dos itens), o TOTAL de cada coluna e o % de cada item.
+Todos os valores estao em R$ mil da moeda da base (poder de compra da data-base, pelo Ipca). Saidas de caixa saem com sinal negativo.
+Este bloco nao usa taxas. Os percentuais que voce digita sao so a divisao do total do item pelos meses.
+
+==================================================
+2. ANTES DE USAR
+==================================================
+
+Documento e problema:
+- O script e a planilha do Bloco 2 ficam no problema 1 do documento.
+- Segundo o registro, o Bloco 2 esta em bloco_02.tns, e as copias bloco_03.tns, bloco_04.tns e bloco_05.tns tambem o tem no problema 1, junto com os blocos seguintes. Na prova, use o documento mais completo.
+- O Bloco 1 (parametros de atratividade) fica em outro documento e nao e necessario aqui.
+
+Blocos que precisam estar calculados antes: nenhum. O Bloco 2 e o primeiro da cadeia.
+Os Blocos 3, 4 e 5 leem o que o Bloco 2 grava (ci_qtd_periodos, ci_soma, ci_meses, ci_mes_i ...). Por isso, calcule o Bloco 2 primeiro.
+
+Escolha do N:
+- N e o numero de meses do quadro inteiro, nao so da implantacao.
+- O N do Bloco 2 tem de ir ate o ultimo mes de todo o ciclo: o pagamento do financiamento (Bloco 3) e o ultimo recebimento das vendas (Bloco 4).
+- Exemplo: Caso 6. As contas da implantacao vao ate o mes 17 (Resolucao Completa, p. 98), mas o financiamento e pago e os repasses sao recebidos no mes 19. Use N = 19. Os meses 18 e 19 ficam com zero nas colunas do Bloco 2.
+- Se mudar o N depois, calcule de novo o Bloco 2 e depois os blocos seguintes.
+
+Biblioteca pcc3412:
+- Documento pcc3412.tns na pasta MyLib, com as funcoes ci_arred e ci_dist (Define LibPub).
+- Depois de copiar a biblioteca, atualize as bibliotecas (Refresh Libraries). No computador, isso foi feito e validado. No aparelho, ainda nao foi testado.
+
+==================================================
+3. TELAS E CAMPOS
+==================================================
+
+As telas sao: Geral, uma tela por item (Item 1 de n, Item 2 de n ...) e Resultado.
+Os quadradinhos no canto superior direito mostram quantas telas existem e em qual voce esta.
+Numeros decimais com ponto (0.04), nunca com virgula. A virgula separa os elementos de uma lista.
+Cada campo pode receber uma conta, que a calculadora resolve (ex.: 25/300, 15/100*29400).
+O campo guarda o que foi digitado antes. Ao entrar num campo, o primeiro caractere digitado apaga o conteudo inteiro e comeca de novo.
+Nenhum campo fica apagado (desativado). Campos que nao se aplicam sao ignorados, como explicado em cada um.
+
+--- Tela Geral (titulo "Bloco 2 - Geral") ---
+
+Campo "Periodos N"
+- O que e: numero de meses do quadro (ver "Escolha do N").
+- Formato: inteiro maior ou igual a 1, sem unidade.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 6, N = 17 so para o quadro da implantacao (Resolucao Completa, p. 98), ou 19 para o ciclo inteiro.
+
+Campo "Itens"
+- O que e: quantos itens de custo o quadro tem.
+- Formato: inteiro de 1 a 6.
+- Padrao: ja vem com 3.
+- Este campo define quantas telas de item aparecem. Se o valor for invalido ou vazio, as telas de item somem ate voce corrigir.
+- Exemplo: Prova Substitutiva de 2021, quadro 2: 2 itens.
+
+--- Tela de cada item ---
+
+Campo "Nome"
+- O que e: nome do item, que aparece na legenda e na coluna I da planilha.
+- Formato: texto livre, sem acento. Ou digite 1, 2 ou 3 para o nome padrao:
+  1 = Terreno e despesas correlatas
+  2 = Projetos, planejamento e estruturacao
+  3 = Construcao do empreendimento
+- O numero vira o nome padrao quando voce sai do campo.
+- Padrao: os itens 1, 2 e 3 ja vem com os nomes padrao. Os itens 4 a 6 vem vazios.
+- Vazio: Enter da erro.
+- Exemplo: Prova Substitutiva de 2021, item 1 = terreno, projetos e outros.
+
+Campo "Total"
+- O que e: total do item, em R$ mil da moeda da base.
+- Formato: numero positivo. Nao digite o sinal negativo: o programa aplica o sinal.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 6, construcao = 18000 (Resolucao Completa, p. 98).
+
+Campo "Modo"
+- O que e: como o total e distribuido pelos meses.
+  1 = igual: total dividido pela quantidade de meses.
+  2 = percentual: total vezes o percentual de cada mes.
+  3 = valores por periodo: voce digita o valor de cada mes.
+- Formato: 1, 2 ou 3.
+- Padrao: ja vem com 1.
+- Exemplo: Caso 6, terreno e projetos no modo 1; construcao no modo 2 (Resolucao Completa, p. 98).
+
+Campo "Meses"
+- O que e: os meses em que o item tem saida de caixa.
+- Formato: lista de meses inteiros, separados por virgula, um a um. Nao precisam ser seguidos nem estar em ordem.
+- Nao aceita intervalo: 6-17 vira a conta 6 menos 17 = -11 e da erro.
+- Cada mes entre 1 e N, sem repeticao.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 6, projetos = 2,3,4,5 (Resolucao Completa, p. 98).
+
+Campo "Param." (o rotulo muda para "Percent." no modo 2 e "Valores" no modo 3)
+- Modo 1: ignorado. Pode ficar vazio.
+- Modo 2: um percentual por mes, na mesma ordem dos meses, como fracao de 1 (0.04 ou 4/100, nunca 4). A soma tem de dar 1 (100%).
+- Modo 3: um valor por mes, em R$ mil da moeda da base, positivo. A soma tem de dar o Total.
+- Quantidade de elementos = quantidade de meses.
+- Vazio nos modos 2 e 3: Enter da erro.
+- Exemplo modo 2: Caso 6, construcao: 4/100,4/100,4/100,25/300,25/300,25/300,37/300,37/300,37/300,26/300,26/300,26/300 (Resolucao Completa, p. 98).
+- Exemplo modo 3: Prova Substitutiva de 2021, item 1: 10100,1200,1200,1200.
+
+Campo "Arred."
+- O que e: arredondamento do valor de cada mes, em tres numeros: metodo,multiplo,ajuste.
+  metodo: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais proximo (a metade vai para cima).
+  multiplo: 1, 10, 100 ... (R$ mil).
+  ajuste: 1 = sim, 0 = nao. Com ajuste, o maior mes da lista recebe o total menos a soma dos outros meses ja arredondados.
+- Padrao: ja vem com 1,1,1 (para cima, de 1 em 1, com ajuste).
+- Vazio: Enter da erro. Nao existe "vazio = padrao": deixe 1,1,1 no campo.
+- Metodo 0 (exato) nao faz ajuste.
+- Modo 3: o arredondamento nao e usado, mas o campo ainda precisa de tres numeros validos.
+- Exemplo: Caso 7, terreno = 1,10,1 (Resolucao Completa, p. 117): 28000 / 6 = 4666,67 vira 4670 nos meses 1 a 5 e o mes 6 recebe 4650.
+- Exemplo: Prova Substitutiva de 2021, construcao = 3,1,1 (mais proximo).
+
+--- Tela Resultado ---
+
+Nao tem campos. Antes do primeiro calculo, mostra "Enter: calcula e grava as listas ci_*".
+
+==================================================
+4. COMO NAVEGAR
+==================================================
+
+Student Software (Mac), validado:
+- Tab ou seta para baixo: proximo campo. No ultimo campo, passa para a tela seguinte.
+- Shift+Tab ou seta para cima: campo anterior. No primeiro campo, volta para o ultimo campo da tela anterior.
+- Seta para a esquerda e para a direita: tela anterior e seguinte. Da ultima tela volta para a primeira, e vice-versa.
+- Enter: valida e calcula, de qualquer tela.
+- Tecla de apagar: apaga o ultimo caractere.
+- Sinal negativo: nenhum campo deste bloco precisa de numero negativo. Se digitar, e o hifen.
+
+Aparelho (TI-Nspire CX II), tudo hipotese, ainda nao testado com este script:
+- tab, as setas do touchpad e enter devem funcionar como no Mac.
+- shift e depois tab deve voltar um campo.
+- del deve apagar o ultimo caractere.
+- ctrl e depois del (Clear) deve limpar o campo inteiro.
+- As teclas de virgula, ponto e divisao (que deve mandar /) precisam chegar ao script.
+- Sinal negativo: nao e necessario neste bloco.
+- Confira tudo isso no aparelho antes da prova (secao 7).
+
+==================================================
+5. RESULTADO
+==================================================
+
+Depois do Enter, se tudo estiver certo, o script vai para a tela Resultado e mostra a faixa verde "Calculado. Listas ci_* gravadas."
+
+Tela Resultado (legenda):
+- Uma linha por item: numero e nome do item, TOTAL e %.
+- Ultima linha: Contas da implantacao, TOTAL geral e 100.00%.
+- TOTAL: soma da coluna do item nos meses 1 a N, em R$ mil da moeda da base, negativo.
+- %: TOTAL do item dividido pelo TOTAL das contas da implantacao, com duas casas.
+
+Planilha (Lists & Spreadsheet, mesmo problema), colunas ligadas as listas:
+- A ci_meses: meses 1 a N. E a coluna "mes" do quadro da prova.
+- B a G ci_col_1 a ci_col_6: uma coluna por item, valor de cada mes, negativo, em R$ mil da moeda da base. Sao as colunas dos itens do quadro (terreno, projetos, construcao ...). Itens nao usados ficam com zero.
+- H ci_soma: soma dos itens em cada mes. E a coluna "contas da implantacao" do quadro.
+- I ci_nomes: linhas 1 a 6 = nome de cada item ("-" se nao usado); linha 7 = Contas da implantacao.
+- J ci_totais: linhas 1 a 6 = TOTAL de cada item; linha 7 = TOTAL das contas da implantacao. E a linha TOTAL do quadro.
+- K ci_perc: linhas 1 a 7 = % de cada item, em % (33.1565 = 33,16%); linha 7 = 100. E a linha % do quadro.
+
+Diferenca em relacao a estrutura do bloco e ao quadro da prova: no quadro, TOTAL e % sao linhas acima dos meses. Aqui eles ficam nas colunas I, J e K, uma linha por item.
+No quadro da prova, valores negativos costumam vir entre parenteses: (540) = -540.
+O numero de casas na planilha depende do formato de exibicao do documento.
+
+O script tambem grava as entradas (ci_qtd_periodos, ci_qtd_itens, ci_nome_i, ci_total_i, ci_mes_i, ci_modo_i, ci_param_i, ci_arr_i), usadas pelos Blocos 3 e 4.
+
+==================================================
+6. MENSAGENS
+==================================================
+
+Faixa vermelha = nada foi calculado nem gravado (exceto "Nao gravou"). A tela vai para o item com problema. A faixa some quando voce digita.
+
+"N deve ser inteiro >= 1"
+- Periodos N vazio, zero, negativo ou com decimal. Corrija na tela Geral.
+
+"Itens deve ser inteiro de 1 a 6"
+- Campo Itens vazio ou fora de 1 a 6. Corrija na tela Geral.
+
+"Item i: falta o nome"
+- Nome vazio. Digite um nome ou 1, 2 ou 3.
+
+"Item i: total deve ser > 0"
+- Total vazio, zero, negativo ou conta invalida. Digite o total positivo.
+
+"Item i: modo deve ser 1, 2 ou 3"
+- Corrija o campo Modo.
+
+"Item i: mes invalido na lista"
+- Algum elemento de Meses nao e numero (letra, virgula dobrada, virgula no fim).
+
+"Item i: falta pelo menos um mes"
+- Meses vazio.
+
+"Item i: mes X fora de 1 a N"
+- Mes zero, negativo, com decimal ou maior que N. Pode ser intervalo digitado com hifen. Corrija os meses ou aumente o N.
+
+"Item i: mes X repetido"
+- O mesmo mes aparece duas vezes na lista do item.
+
+"Item i: valor invalido em Param."
+- Algum elemento de Param. nao e numero.
+
+"Item i: A em Param. para B meses"
+- A quantidade de percentuais ou valores (A) e diferente da quantidade de meses (B). Inclui Param. vazio nos modos 2 e 3.
+
+"Item i: soma dos percentuais = X%"
+- No modo 2, os percentuais nao somam 100%. Se aparecer 400% ou 10000%, voce digitou em % (4) em vez de fracao (0.04).
+
+"Item i: total - soma dos valores = X"
+- No modo 3, a soma dos valores nao fecha com o total. X e quanto falta (positivo) ou sobra (negativo). Corrija um valor ou o total.
+
+"Item i: Arred. precisa de 3 numeros"
+- Arred. vazio ou sem os tres numeros. Digite, por exemplo, 1,1,1.
+
+"Item i: metodo deve ser 0, 1, 2 ou 3"
+"Item i: multiplo deve ser > 0"
+"Item i: ajuste deve ser 1 (sim) ou 0 (nao)"
+- Corrija o numero correspondente em Arred.
+
+"Item i: erro no ci_dist, codigo X"
+- A biblioteca nao respondeu. Causa provavel: pcc3412 fora da MyLib, sem ci_dist, ou bibliotecas nao atualizadas. Confira e atualize as bibliotecas.
+
+"Nao gravou: (nomes das listas)"
+- O calculo foi feito, mas as listas citadas nao foram gravadas. A planilha pode estar com valores antigos nessas colunas. Anote e calcule de novo.
+
+"ERRO Lua: ..."
+- Erro interno do script. Tire uma foto da tela e, no computador, veja o Console do Script Editor.
+
+Faixa verde "Calculado. Listas ci_* gravadas."
+- Tudo certo. Confira a legenda e a planilha.
+
+==================================================
+7. CONFERENCIA RAPIDA (T1, Caso 6, Resolucao Completa, p. 98)
+==================================================
+
+Tela Geral: Periodos N = 17; Itens = 3.
+
+Item 1: Nome 1; Total 10000; Modo 1; Meses 1; Param. vazio; Arred. 1,1,1.
+Item 2: Nome 2; Total 2160; Modo 1; Meses 2,3,4,5; Param. vazio; Arred. 1,1,1.
+Item 3: Nome 3; Total 18000; Modo 2; Meses 6,7,8,9,10,11,12,13,14,15,16,17;
+Param. 4/100,4/100,4/100,25/300,25/300,25/300,37/300,37/300,37/300,26/300,26/300,26/300; Arred. 1,1,1.
+
+Enter.
+
+Esperado na tela Resultado (faixa verde):
+1 Terreno e despesas correlatas: -10000; 33.16%
+2 Projetos, planejamento e estruturacao: -2160; 7.16%
+3 Construcao do empreendimento: -18000; 59.68%
+Contas da implantacao: -30160; 100.00%
+
+Esperado na planilha (R$ mil da moeda da base):
+- mes 1: -10000
+- meses 2 a 5: -540
+- meses 6 a 8: -720
+- meses 9 a 11: -1500
+- meses 12 a 14: -2220
+- meses 15 a 17: -1560
+- colunas E, F e G: zero.
+
+Teste de erro: no item 3, troque o primeiro 4/100 por 4. Enter. Deve aparecer "Item 3: soma dos percentuais = ..." em vermelho. Volte para 4/100.
+
+==================================================
+8. CUIDADOS NA PROVA
+==================================================
+
+- N curto demais: o N tem de ir ate o ultimo pagamento ou recebimento do ciclo, nao so ate o fim da construcao.
+- Percentual em % em vez de fracao: digite 0.04 ou 4/100, nunca 4.
+- Decimal com virgula: 0,04 vira dois elementos (0 e 04). Use ponto.
+- Intervalo de meses: 6-17 nao funciona. Digite todos os meses.
+- Total com sinal: digite positivo. O programa poe o sinal negativo.
+- Campos guardam o calculo anterior: confira Modo, Param. e Arred. de cada item, principalmente se voce reduziu ou aumentou o numero de itens.
+- Arred. diferente do padrao: confira no enunciado ou na resolucao se o item usa multiplo 10 (ex.: terreno do Caso 7) ou mais proximo (ex.: Prova Substitutiva de 2021).
+- Modo 3: a soma dos valores tem de fechar com o total.
+- Depois de mudar o Bloco 2, calcule de novo os Blocos 3, 4 e 5, que leem as listas dele.
+- Nada foi testado no aparelho ainda: faca a conferencia da secao 7 no aparelho antes da prova.

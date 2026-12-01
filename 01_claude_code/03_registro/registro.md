@@ -805,3 +805,25 @@ Pendências:
 - Etapa 3 (bateria de testes) do Bloco 5, adiada pelo usuário.
 
 Commit: "Bloco 5: estrutura do bloco" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 2: manual de uso
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/02_bloco_contas_implantacao/02_bloco_contas_implantacao_manual.txt`.
+
+Decisões:
+- Autorização do usuário, só nesta tarefa, para criar um arquivo de explicação, apesar da regra do CLAUDE.md.
+- Texto em ASCII puro (conferido com grep e `file`), para colar também numa página Notes da calculadora.
+- O manual descreve o código atual (`.lua` e `.tib`), não a estrutura. Divergências avisadas no chat: TOTAL e % em colunas (I, J, K), não em linhas; Arred. vazio dá erro (o padrão `1,1,1` já vem no campo); validações extras de modo e arredondamento; percentuais como fração de 1.
+- Documento e N tirados de entradas anteriores deste registro: Bloco 2 no problema 1 de `bloco_02.tns` e das cópias `bloco_03`, `bloco_04` e `bloco_05.tns`; N até o último mês do ciclo (Caso 6: N = 19).
+- Conferência rápida com o T1 da bateria (Caso 6, Resolução Completa, p. 98), mais um teste de erro de percentual.
+- A seção 8 do pedido chegou cortada ("os erros"); escrita com os erros mais prováveis de digitação e de N.
+
+Hipóteses ainda não testadas:
+- Teclas e layout no aparelho, marcados como hipótese no manual.
+- Colagem do manual numa página Notes.
+
+Pendências:
+- Usuário: revisar o manual e, se quiser, completar a seção 8.
+
+Commit: "Bloco 2: manual de uso" (hash no `git log`; o registro entra no próprio commit).
