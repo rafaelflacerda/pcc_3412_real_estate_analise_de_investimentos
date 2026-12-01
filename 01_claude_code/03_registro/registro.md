@@ -255,3 +255,39 @@ Pendências:
 - **Candidato a regra (CLAUDE.md):** a seção "Arquivos gerados" cita `01_bloco_contas_implantacao` como exemplo, e a seção "Git" cita `Bloco 1: funcoes TI-Basic` como exemplo de commit. Com a nova numeração, o bloco de contas da implantação é o 02. O usuário ajusta o texto.
 
 Commit: "Renumera os blocos: parametros de atratividade vira o bloco 1" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1 (parâmetros de atratividade), etapa 1: funções TI-Basic
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_parametros_atratividade.tib` (três linhas: `pa_arred`, `pa_calcref`, `pa_calctat`, nesta ordem de colagem; 256, 333 e 361 caracteres).
+
+Decisões:
+- Arredondamento numa função própria do Bloco 1, `pa_arred(v,met,mult)`, com os códigos de método do `ci_arred` (escolha do usuário entre "reusar `ci_arred`" e "função própria"). Motivo: o Bloco 1 vem antes do Bloco 2 e não deve depender de uma função dele; o `ci_arred`, já testado, fica sem mudança.
+- `round(...,8)` aplicado ao quociente `v/mult`, antes do `ceiling`/`floor` (ajuste do usuário): cobre o erro de ponto flutuante do valor e o da divisão.
+- `met=0` testado antes da divisão e devolve `v`: com o método 0, `mult` pode ser 0.
+- Arredondamento feito em % (o múltiplo é em pontos percentuais). As contas internas de `pa_calcref` e `pa_calctat` são em decimal; entradas e saídas em % ao ano, como na estrutura.
+- `eq_bruta` calculada sobre `tat_arr` (já arredondada), como manda a estrutura.
+- Retornos com `approx(...)`, para não sair fração exata quando a Calculator recebe só inteiros.
+- Nomes conferidos no `reference-guide/INDEX.md`: `pa_arred`, `pa_calcref`, `pa_calctat`, os argumentos da estrutura e as locais (`quoc`, `efbruta`, `nombruta`, `nomliq`, `efliq`, `tatnom`, `tatef`, `tatarr`, `eqbruta`) não são verbetes. `nom` é verbete (`nom()`) e não foi usado sozinho.
+- Valores esperados do teste rápido gerados por simulação das fórmulas em frações exatas (Python, fora do projeto); conferem com a tabela de testes da estrutura (T1 a T6).
+
+Resultados informados pelo usuário — Student Software:
+- Colagem das três linhas na Calculator do problema 1 de `pcc3412`, sem apagar `ci_arred` e `ci_dist`, salvar e Refresh Libraries: certo.
+- T1 (`pa_calcref(12.5,1,4.5,4.5,15,1)`): igual ao esperado.
+- T3a: `pa_calcref(6,2,4,4,15,1)` guardado em `tst_ref` e as três tat (tatS, tatAI, tatE) com `tst_ref[3]` e `tst_ref[4]`: iguais ao esperado (6,6 / 8,0; 7,7 / 9,3; 15,9 / 18,7).
+- `pa_arred(6.6,1,0.1)` = 6.6.
+- `pa_arred(6.6,0,0)` = 6.6, sem erro de divisão por zero.
+- Lista devolvida por função de biblioteca guardada com `:=` numa variável e indexada (`tst_ref[3]`) como argumento de outra chamada à biblioteca. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Todas as chamadas acima no aparelho.
+- Se, sem o `round(...,8)`, o erro de ponto flutuante chegaria a acontecer na TI: não foi testado; a proteção fica por segurança.
+- T2, T3b, T4, T5 e T6 ainda não foram rodados (ficam para a bateria da etapa 3).
+
+Pendências:
+- Etapa 2 (script Lua) e etapa 3 (bateria de testes) do Bloco 1.
+- Teste no aparelho.
+
+Commit: "Bloco 1: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
