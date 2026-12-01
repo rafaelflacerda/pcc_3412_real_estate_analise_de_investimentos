@@ -688,3 +688,68 @@ Pendências:
 - Atualizar `.claude/rules/` com os candidatos a regra do Bloco 4 (usuário).
 
 Commit: "Bloco 4: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 5, antes da etapa 1: decisões
+
+Arquivos:
+- nenhum alterado. A estrutura `01_claude_code/00_estrutura_blocos/05_bloco_investimento_retorno.md` (do usuário, ainda fora do git) não foi tocada; os desvios aprovados ficam registrados aqui.
+
+Conferência do método:
+- Simulação da estrutura em Python, fora do projeto: T1 a T5 reproduzem todos os esperados da estrutura. T2: TIR 21,76; IPronto 27.865,64 e 27.813,08; TRR 15,82 e 15,96. T3: TIR 24,66; IPronto 16.269,31 e 16.255,81; TRR 21,56 e 21,62. T4a: 5.861 e 7.211; TIR 20,02 e 29,74. T4b: 6.516 e 6.556; TIR da empresa 19,71. T5: 19.466, (23.918), TIR 22,31, IPronto 19.308,62, TRR 16,36.
+- Sinais conferidos nas páginas do PDF: Resolução Completa, p. 111 (investimento positivo, retorno negativo, fluxo para TRR com (16.269) no mês 1 e retornos positivos); slides 81 e 83 (PDF p. 82 e 84).
+
+Decisões (aprovadas pelo usuário):
+- Números negativos mandados ao `math.eval` como `(0-x)`: só subtração, já confirmada (`(1-0)`, Bloco 4). Hífen como sinal no `math.eval` não foi testado. Só `iv_col` recebe negativos; as taxas recebem listas positivas (investimento e retorno em valor absoluto).
+- Listas dos outros blocos lidas por `var.recall` e somadas no Lua, como `fp_total_base` no Bloco 3.
+- Lista digitada (origem 3): `tonumber` em cada valor, `math.eval` só para expressão; o U+2212 também é aceito como sinal (hipótese para a tecla [(-)] do aparelho; Lua API, 12.2 evalStr, p. 52).
+- `iv_tir(inv,rab)` e `iv_ipr(inv,tc)` no lugar de `iv_taxas`: um `nSolve` por chamada, retorno conferido pelo Lua, e `iv_tir` reaproveitada para TRR, TIR da fonte e TIR da empresa. TRR = `iv_tir({IPronto,0,...,0},rab)`, equivalente à equação da estrutura (IPronto/(1+t) = Σ Rk/(1+t)^k).
+- Intervalo do `nSolve`: −0,5 a 1 ao mês, chute 0,01 (a estrutura dizia 0 a 1). Motivo: TIR negativa com resultado negativo, e TIR da fonte quando o retorno não basta. Sem solução, o `nSolve` devolve "no solution found" (Reference Guide, nSolve(), p. 132), e o Lua recebe algo que não é número.
+- `irr()` fora do código.
+- Documento: `bloco_05.tns`, cópia de `bloco_04.tns`; problema 1, páginas novas no fim: script, planilha "IR" e planilha "limite".
+- Saída nova `iv_meses` = {1, ..., N}: na origem 3, o N vem da lista digitada.
+- Colunas "<aux>" positivas, como "retorno da SPE: parceiros / companhia" do slide 81.
+- Pagamento à fonte = mín(Rk, teto(Sk)); saldo seguinte = máx(0, Sk − pagamento).
+- Saídas novas `iv_rotulos` e `iv_valores` (totais e taxas), como os rótulos e totais dos Blocos 3 e 4.
+- Página "IR" na ordem do quadro 3 da Prova 2 de 2021 (pedido do usuário): A `iv_meses` | B `cv_rec_liq` | C `fp_total_base` | D `iv_mov` | E `iv_fluxo` | F `iv_inv` | G `iv_ret` | H `iv_ip_ret` | I `iv_rotulos` | J `iv_valores`. Na origem 3, B e C mostram o que estiver gravado pelos outros blocos e não são conferidas no cartão.
+- Página "limite": A `iv_meses` | B `iv_inv` | C `iv_ret` | D `iv_inv_acum` | E `iv_desemb` | F `iv_adic` | G `iv_aux_fonte` | H `iv_aux_emp`.
+- Telas: "Entradas" (Origem e TC %; Movim.; Limite e Solucao; Taxa fonte %), "Resultado" (TIR em destaque, pedido do usuário: na prova ela vem dada no quadro 3 e confere os quadros 2 e 3) e "Limite" (só com limite). Validações: as 7 da estrutura, mais Origem 1 a 3, Solucao inteira de 0 a 2 e números válidos; na primeira falha, nada é gravado.
+
+Hipóteses ainda não testadas:
+- `nSolve` com intervalo negativo dentro de `Func`; tempo de 2 a 4 `nSolve` por Enter no aparelho.
+- Caractere que a tecla [(-)] do aparelho manda ao `on.charIn`.
+
+Pendências:
+- Etapas 1, 2 e 3 do Bloco 5.
+
+Commit: entra no commit "Bloco 5: funcoes TI-Basic", junto com a etapa 1.
+
+## 2026-12-01 — Bloco 5, etapa 1: funções TI-Basic
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/05_bloco_investimento_retorno/05_bloco_investimento_retorno.tib` (3 linhas: `iv_col` com 537 caracteres, `iv_tir` com 227, `iv_ipr` com 186; ASCII, conferido pelo hook).
+
+Decisões:
+- `iv_col(mov,col)`: col 1 = `cumulativeSum(mov)`; col 2 = M(k−1) − Mk, com Mk = `min(minant,fluxo[indx])` e M0 = 0; col 3 = G(k−1) − Gk, com Gk = máx(0, `min(mid(fluxo,indx))` − Mk). Lista montada com `newList` e `seq(when(...))`, como no `ci_dist`. Retorno `approx`.
+- `iv_tir(inv,rab)`: `nSolve(sum((inv-rab)*(1+tmes)^(-meses))=0,tmes=0.01,-0.5,1)`, anualizada em %. `tmes` local sem valor, como na regra validada. Sem solução, o texto do `nSolve` faz a anualização dar erro; o Lua trata na etapa 2.
+- `iv_ipr(inv,tc)`: Σ inv × (1+TCm)^(1−k), com TC em % ao ano.
+- Nomes conferidos no `reference-guide/INDEX.md`: `fmin` é verbete (`fMin()`), trocado por `minfut`; os demais não são verbetes. Verbetes usados conferidos: `cumulativeSum()` (p. 46), `min()` (p. 119), `mid()` (p. 118), `max()` (p. 116).
+- Esperados do teste rápido gerados por simulação do mesmo algoritmo (Python, fora do projeto).
+
+Resultados informados pelo usuário — Student Software (colagem em `pcc3412`, salvar, Refresh Libraries; chamadas em outro documento): "tudo bateu com o que esperávamos".
+- T1: as três colunas, TIR 583,7003, IPronto 700 e TRR 476,9166.
+- T3: as três colunas, somas 16501 e −21785, TIR 24,6639; com TC 5,8612, IPronto 16269,3135 e TRR 21,5569; com TC 6,2231, IPronto 16255,8080 e TRR 21,6244.
+- `nSolve` dentro de `Func` de biblioteca, com variável `Local` sem valor e intervalo com limite negativo (−0,5 a 1): achou a raiz. **Candidato a regra.**
+- `cumulativeSum`, `min(mid(lista,k))` e `augment({x},newList(n))` como argumento de chamada à biblioteca: funcionaram. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Caminho sem solução do `nSolve` (nenhum teste caiu nele).
+- Chamadas pelo Lua com negativos como `(0-x)` (etapa 2).
+- Tempo dos `nSolve` no aparelho.
+
+Pendências:
+- Etapa 2 (script Lua) e etapa 3 (bateria de testes) do Bloco 5.
+- Teste no aparelho.
+
+Commit: "Bloco 5: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
