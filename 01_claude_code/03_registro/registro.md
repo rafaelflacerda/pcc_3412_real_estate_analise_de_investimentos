@@ -219,3 +219,39 @@ Pendências:
 - Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 (usuário).
 
 Commit: "Bloco 1: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Renumeração dos blocos
+
+A partir desta entrada, o bloco de parâmetros de atratividade é o Bloco 1 e os demais avançam um número. As entradas anteriores deste registro ficam com a numeração antiga (Bloco 1 = contas da implantação).
+
+Mapa (nome antigo → nome novo):
+
+| Antigo | Novo | Bloco |
+|---|---|---|
+| `00_estrutura_blocos/00_bloco_parametros_atratividade.md` | `00_estrutura_blocos/01_bloco_parametros_atratividade.md` | 00 → 1 |
+| `00_estrutura_blocos/01_bloco_contas_implantacao.md` | `00_estrutura_blocos/02_bloco_contas_implantacao.md` | 1 → 2 |
+| `00_estrutura_blocos/02_bloco_financiamento_producao.md` | `00_estrutura_blocos/03_bloco_financiamento_producao.md` | 2 → 3 |
+| `00_estrutura_blocos/03_bloco_receitas_vendas.md` | `00_estrutura_blocos/04_bloco_receitas_vendas.md` | 3 → 4 |
+| `02_scripts_lua/01_bloco_contas_implantacao.tib` | `02_scripts_lua/02_bloco_contas_implantacao.tib` | 1 → 2 |
+| `02_scripts_lua/01_bloco_contas_implantacao.lua` | `02_scripts_lua/02_bloco_contas_implantacao.lua` | 1 → 2 |
+| `02_scripts_lua/01_bloco_contas_implantacao_testes.md` | `02_scripts_lua/02_bloco_contas_implantacao_testes.md` | 1 → 2 |
+
+Arquivos:
+- renomeados com `git mv` os sete arquivos acima, do maior número para o menor; o `00_bloco_parametros_atratividade.md`, que ainda não tinha commit, foi incluído com `git add` antes do `git mv`;
+- editados: os títulos e as menções a "Bloco N" nas quatro estruturas; no `.lua`, o comentário da linha 3 e o título da tela ("Bloco 2 - Geral"); no cartão de testes, o título, os nomes dos arquivos e o documento (`bloco_02.tns`).
+
+Decisões:
+- Autorização do usuário, só para esta tarefa, para renomear e editar as estruturas em `00_estrutura_blocos/`.
+- Edição ocorrência por ocorrência, sem substituição em massa, primeiro Bloco 3 → 4, depois 2 → 3, 1 → 2 e 00 → 1.
+- Sem mudança em nomes de variáveis, prefixos (`ci_`, `fp_`, `cv_`, `pa_`), funções, biblioteca `pcc3412` ou valores de teste. O `.tib` só mudou de nome.
+- Conferência com grep em `01_claude_code/`: sem referências aos nomes ou números antigos, fora este registro e os arquivos `00_teste_pendencias.*` (históricos).
+
+Hipóteses ainda não testadas:
+- Nenhuma nova. O `.lua` mudou só no comentário e numa string de título.
+
+Pendências:
+- Usuário: colar o `.lua` atualizado no Script Editor do documento do bloco, Set Script e salvar, para a tela mostrar "Bloco 2 - Geral".
+- Usuário: renomear o documento `bloco_01.tns` para `bloco_02.tns`, se quiser seguir o cartão de testes.
+- **Candidato a regra (CLAUDE.md):** a seção "Arquivos gerados" cita `01_bloco_contas_implantacao` como exemplo, e a seção "Git" cita `Bloco 1: funcoes TI-Basic` como exemplo de commit. Com a nova numeração, o bloco de contas da implantação é o 02. O usuário ajusta o texto.
+
+Commit: "Renumera os blocos: parametros de atratividade vira o bloco 1" (hash no `git log`; o registro entra no próprio commit).

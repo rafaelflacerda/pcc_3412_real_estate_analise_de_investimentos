@@ -1,4 +1,4 @@
-# Bloco 1: Contas da implantação
+# Bloco 2: Contas da implantação
 
 Monta o quadro "fluxo do orçamento da implantação": uma coluna por item de custo, a coluna "contas da implantação" (soma dos itens), a linha TOTAL e a linha de percentuais.
 

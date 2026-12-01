@@ -1,6 +1,6 @@
 platform.apiLevel = '2.0'
 
--- Bloco 1: contas da implantacao
+-- Bloco 2: contas da implantacao
 -- Telas: Geral (N e itens), uma tela por item e Resultado.
 -- Enter valida, chama pcc3412\ci_dist para cada item e grava as listas ci_*.
 
@@ -635,7 +635,7 @@ function on.paint(gc)
   gc:fillRect(0, 0, w, 22)
   local titulo = "Resultado"
   if tela == 1 then
-    titulo = "Bloco 1 - Geral"
+    titulo = "Bloco 2 - Geral"
   elseif i ~= nil then
     titulo = "Item " .. i .. " de " .. qtdItens()
   end

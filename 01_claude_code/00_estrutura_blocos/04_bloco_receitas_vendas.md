@@ -1,8 +1,8 @@
-# Bloco 3: Receita de vendas (comercialização)
+# Bloco 4: Receita de vendas (comercialização)
 
 Monta o quadro "fluxo do orçamento da receita líquida de vendas": receitas por lote e parcela, contas conexas (preparo da comercialização, pp&m, corretagem), fluxo das vendas, impostos e receita de vendas depois de impostos, com linhas TOTAL e de percentuais.
 
-Valores em R$ mil da moeda da base (pelo Ipca). Receitas com sinal positivo; contas com sinal negativo. Mesma linha do tempo do Bloco 1 (N = `ci_qtd_periodos`).
+Valores em R$ mil da moeda da base (pelo Ipca). Receitas com sinal positivo; contas com sinal negativo. Mesma linha do tempo do Bloco 2 (N = `ci_qtd_periodos`).
 
 Fontes: Caso 6 (Lista Completa, p. 29; Resolução Completa, p. 100–103); Caso 4 (Lista Completa, p. 15; Resolução Completa, p. 56); Prova 2 de 2021 e Prova Substitutiva de 2021 (seção 4, quadro 3).
 
@@ -30,7 +30,7 @@ Na forma 2b, cada parcela é calculada como as parcelas de um lote, sem preço, 
 
 ## Distribuição de um item pelos meses
 
-Parcelas de recebimento, parcelas da ROL, preparo, pp&m e corretagem são distribuídos pelos meses com as mesmas regras do Bloco 1 (função `ci_dist`):
+Parcelas de recebimento, parcelas da ROL, preparo, pp&m e corretagem são distribuídos pelos meses com as mesmas regras do Bloco 2 (função `ci_dist`):
 
 | `_modo` | Forma | O que se informa | Valor bruto de cada mês |
 |---|---|---|---|
@@ -94,11 +94,11 @@ Exemplo (Caso 6, 4%, {1, 1, 1}): 4% × 1.110 = 44,4 → 45 (meses 6 a 8); 4% × 
 
 ## Variáveis
 
-Mesmas regras de nome do Bloco 1. Prefixo `cv_` (comercialização, venda). `l` = número do lote (1 a 4); `p` = número da parcela (1 a 3). Conferido contra o índice do Reference Guide.
+Mesmas regras de nome do Bloco 2. Prefixo `cv_` (comercialização, venda). `l` = número do lote (1 a 4); `p` = número da parcela (1 a 3). Conferido contra o índice do Reference Guide.
 
-Arredondamento de cada item numa lista de 3 elementos, `_arr` = {método, múltiplo, ajuste}, com os mesmos códigos do Bloco 1 (método: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais próximo; ajuste: 1 = sim, 0 = não). Padrão: {1, 1, 1}.
+Arredondamento de cada item numa lista de 3 elementos, `_arr` = {método, múltiplo, ajuste}, com os mesmos códigos do Bloco 2 (método: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais próximo; ajuste: 1 = sim, 0 = não). Padrão: {1, 1, 1}.
 
-Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, como no Bloco 1.
+Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, como no Bloco 2.
 
 ### Entradas gerais
 
@@ -199,7 +199,7 @@ Colunas e itens não usados = lista de N zeros.
 
 | Função | Retorno |
 |---|---|
-| `ci_dist(tot,meses,modo,par,n,met,mult,aju)` | (Bloco 1) coluna de uma parcela ou conta conexa |
+| `ci_dist(tot,meses,modo,par,n,met,mult,aju)` | (Bloco 2) coluna de uma parcela ou conta conexa |
 | `cv_imp(rec,pct,met,mult,aju)` | coluna de impostos, negativa, a partir da coluna de receita `rec` |
 
 ## Cálculo (modo 2)
@@ -244,7 +244,7 @@ Se alguma falhar, nada é calculado; a mensagem indica o lote, a parcela ou a co
 4. Lotes na forma 3: % das unidades somam 100%. Lotes na forma 2: soma das unidades = `cv_qtd_unid`, se informado.
 5. Em cada lote, % das parcelas somam 100% (tolerância 1e-9).
 6. Meses inteiros, entre 1 e N, sem repetição dentro do item.
-7. Percentuais e valores de cada item: mesmas validações 4 e 5 do Bloco 1.
+7. Percentuais e valores de cada item: mesmas validações 4 e 5 do Bloco 2.
 8. Corretagem com "sim": % e meses informados. pp&m com tipo 1 ou 2: valor e meses informados.
 9. `cv_imp_pct` informado.
 
@@ -323,4 +323,4 @@ Esperado: parcela 1 = 6.446 (soma dos valores confere com 22% × 29.300); parcel
 
 1. Corretagem do Caso 6: a resolução distribui igualmente nos meses da entrada (330,75 → 340 com m = 10). A distribuição proporcional à entrada daria o mesmo resultado neste caso. Mantida a distribuição igual.
 2. RBV sem desconto: segue o enunciado da Prova 2 de 2021 ("montante previsto da receita bruta de vendas"). Se a prova indicar outra base, informar a pp&m como valor (tipo 1).
-3. Mesmas pendências de teste do Bloco 1 (atualização da planilha, variáveis entre Lua e planilha, `_` nos nomes), agora também com nomes de três partes, como `cv_param_1_3`, e com listas `_arr` gravadas pelo Lua.
+3. Mesmas pendências de teste do Bloco 2 (atualização da planilha, variáveis entre Lua e planilha, `_` nos nomes), agora também com nomes de três partes, como `cv_param_1_3`, e com listas `_arr` gravadas pelo Lua.

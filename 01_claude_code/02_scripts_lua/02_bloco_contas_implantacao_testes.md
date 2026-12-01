@@ -1,8 +1,8 @@
-# Bateria de testes: Bloco 1, contas da implantação
+# Bateria de testes: Bloco 2, contas da implantação
 
-Arquivos: `01_bloco_contas_implantacao.tib` (biblioteca `pcc3412`: `ci_arred`, `ci_dist`) e `01_bloco_contas_implantacao.lua` (script).
+Arquivos: `02_bloco_contas_implantacao.tib` (biblioteca `pcc3412`: `ci_arred`, `ci_dist`) e `02_bloco_contas_implantacao.lua` (script).
 
-Casos: T1 a T4 da estrutura do bloco (`01_claude_code/00_estrutura_blocos/01_bloco_contas_implantacao.md`), mais o teste da validação 5 dentro do T3. Valores em R$ mil da moeda da base (pelo Ipca); saídas de caixa com sinal negativo.
+Casos: T1 a T4 da estrutura do bloco (`01_claude_code/00_estrutura_blocos/02_bloco_contas_implantacao.md`), mais o teste da validação 5 dentro do T3. Valores em R$ mil da moeda da base (pelo Ipca); saídas de caixa com sinal negativo.
 
 Rode na ordem T1, T2, T3, T4. A ordem também testa duas hipóteses da etapa 2:
 
@@ -12,7 +12,7 @@ Rode na ordem T1, T2, T3, T4. A ordem também testa duas hipóteses da etapa 2:
 ## Antes de começar
 
 - Biblioteca `pcc3412.tns` em MyLib com `ci_arred` e `ci_dist`, e Refresh Libraries feito.
-- Documento do bloco (`bloco_01.tns`) com o script e a planilha no problema 1, colunas ligadas pela célula de fórmula (Var > Link To):
+- Documento do bloco (`bloco_02.tns`) com o script e a planilha no problema 1, colunas ligadas pela célula de fórmula (Var > Link To):
 
 | Coluna | Lista | Linhas |
 |---|---|---|
