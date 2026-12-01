@@ -323,3 +323,36 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 1: script Lua" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1 (parâmetros de atratividade), etapa 3: bateria de testes
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_parametros_atratividade_testes.md`;
+- alterado `01_claude_code/02_scripts_lua/01_bloco_parametros_atratividade.lua` (726 linhas): função `duas(x)` na exibição da tela Resultado.
+
+Decisões:
+- Correção no `.lua`, aprovada pelo usuário: a tela usava `string.format("%.2f", x)`, que arredonda o empate para o par; no T1, `nom_liq` = 10,625 exato sairia 10.62, e a estrutura e a resolução (p. 112) dão 10,63. `duas(x)` = `string.format("%.2f", math.floor(x * 100 + 0.5 + 1e-9) / 100)`: empate para cima, e o 1e-9 cobre um 10.624999... vindo da conversão. Só muda o texto da tela; as listas `pa_*` não mudam.
+- T1 e T2 sem tat na estrutura: uma tat neutra (m 1, base 1, p 0), escolha do usuário. Com ela, tat nominal = `nom_liq` e tat efetiva = `ef_liq`; os arredondados dessa tat (5,9 e 6,3) saem das fórmulas, não da estrutura, e o cartão diz isso.
+- Um cartão por caso (T1, T2, T3a, T3b, T4, T5, T6), na ordem da estrutura, com o que digitar em cada campo, o esperado na tela Resultado e nas colunas A a G.
+- A ordem testa também: padrões com os campos vazios (T1); campos que somem e voltam com a troca de origem; listas de 1 → 3 → 2 → 1 linhas; tecla de apagar do Mac para voltar um campo ao padrão (IR no T5, Infl. ref. no T6), com o valor padrão entre colchetes como alternativa; Infl. ref. escondido ignorado na origem 2 (T5, `pa_ipca_ref` = 4.2 na Calculator).
+- Valores esperados gerados por simulação das fórmulas da estrutura em frações exatas (Python, fora do projeto); conferem com a tabela de testes da estrutura e com os oficiais de p. 78, 112 e 123.
+
+Resultados informados pelo usuário — Student Software: todos os testes passaram, sem erros, com todos os resultados iguais ao esperado.
+- T1: tela Resultado com 10.63 (exibição corrigida).
+- T1 a T6: tela Resultado e colunas A a G iguais ao esperado; conferências na Calculator do T1 e do T5 iguais ao esperado.
+- Tecla de apagar (⌫) do Mac esvaziou os campos no T5 e no T6, com `on.backspaceKey`, `on.deleteKey` e `on.charIn` (byte 8 ou 127) tratados juntos; qual dos três foi chamado não se sabe. Resolve, no Student Software, a pendência aberta em `lua.md`. **Candidato a regra.**
+- Coluna ligada diminui quando o Lua regrava a lista com menos elementos (3 → 2 → 1 linhas). **Candidato a regra.**
+- Campo escondido (Infl. ref. na origem 2) ignorado: `pa_ipca_ref` = 4.2 no T5.
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Se a versão anterior da exibição (`%.2f` direto) mostraria 10.62 na TI: não foi testado; a correção vale nos dois casos.
+- Número negativo passado ao `math.eval` com hífen (nenhum caso da bateria tem valor negativo).
+- Tudo no aparelho: teclas (tab, setas, enter, ponto, vírgula, del), layout da grade da tela 2 e das colunas da tela Resultado, e os resultados de T1 a T6.
+
+Pendências:
+- Rodar a bateria no aparelho e anotar na tabela de resultados do cartão.
+- Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 (usuário).
+
+Commit: "Bloco 1: bateria de testes" (hash no `git log`; o registro entra no próprio commit).

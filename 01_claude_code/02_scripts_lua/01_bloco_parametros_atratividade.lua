@@ -131,6 +131,11 @@ local function quebrarPalavras(gc, s, larg)
   return linhas
 end
 
+-- duas casas, empate para cima; 1e-9 cobre 10.624999... vindo da conversao
+local function duas(x)
+  return string.format("%.2f", math.floor(x * 100 + 0.5 + 1e-9) / 100)
+end
+
 -- telas e campos -------------------------------------------------------
 
 local function linhaY(r)
@@ -622,7 +627,7 @@ local function desenharResultado(gc, w)
   end
   cor(gc, COR.texto)
   for k = 1, 4 do
-    direita(string.format("%.2f", resultado.ref[k]), k, 57)
+    direita(duas(resultado.ref[k]), k, 57)
   end
   cor(gc, COR.rotulo)
   texto(gc, "tat", 6, 80)
@@ -633,10 +638,10 @@ local function desenharResultado(gc, w)
   for j = 1, #resultado.nom do
     local yb = 80 + 17 * j
     texto(gc, "tat " .. j, 6, yb)
-    direita(string.format("%.2f", resultado.nom[j]), 1, yb)
-    direita(string.format("%.2f", resultado.ef[j]), 2, yb)
-    direita(string.format("%.2f", resultado.arr[j]), 3, yb)
-    direita(string.format("%.2f", resultado.eq[j]), 4, yb)
+    direita(duas(resultado.nom[j]), 1, yb)
+    direita(duas(resultado.ef[j]), 2, yb)
+    direita(duas(resultado.arr[j]), 3, yb)
+    direita(duas(resultado.eq[j]), 4, yb)
   end
   fonte(gc, "r", 7)
   local yb = 148
