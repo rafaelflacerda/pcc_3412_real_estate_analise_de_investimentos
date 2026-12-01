@@ -140,3 +140,46 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 1: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1, etapa 2: script Lua
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_contas_implantacao.lua`.
+
+Decisões (as quatro primeiras escolhidas pelo usuário):
+- Formulário por telas: Geral (N e itens), uma tela por item (Nome, Total, Modo, Meses, Param., Arred.) e Resultado. Tab e setas para cima e para baixo mudam de campo; setas para os lados mudam de tela; Enter calcula de qualquer tela.
+- Listas digitadas numa linha, separadas por vírgula; cada elemento avaliado por `math.eval`, para aceitar frações (25/300). Sem intervalos (6-17), que a estrutura não pede.
+- Pendência 4 do Bloco 1: as duas formas. Legenda na tela Resultado (item, TOTAL, %) e lista de textos `ci_nomes` (7 elementos: itens 1 a 6, "-" nos não usados, "Contas da implantacao") numa coluna da planilha.
+- Planilha com colunas separadas: A `ci_meses`; B a G `ci_col_1` a `ci_col_6`; H `ci_soma`; I `ci_nomes`; J `ci_totais`; K `ci_perc`. Segue as variáveis da estrutura; TOTAL e % não ficam como linhas acima dos meses.
+- Arredondamento num campo só, `metodo,multiplo,ajuste`, padrão `1,1,1`.
+- Nome: itens 1 a 3 começam com os nomes padrão; digitar 1, 2 ou 3 troca pelo nome padrão ao sair do campo.
+- Ao entrar num campo, o primeiro caractere digitado substitui o conteúdo, para não apagar nomes longos letra a letra.
+- Validações da estrutura (1 a 5), mais modo (1, 2 ou 3) e arredondamento (método 0 a 3, múltiplo > 0, ajuste 0 ou 1), para não mandar ao `ci_dist` valor que ele não trata. Na primeira falha nada é gravado, e a tela vai ao item com a mensagem.
+- Percentual digitado como fração de 1 (0.04 ou 4/100); soma = 1 com tolerância 1e-9. Valores por período: soma = total com tolerância 1e-9 e mensagem com a diferença.
+- `ci_soma`, `ci_totais` e `ci_perc` calculados no Lua (somas simples); `ci_perc` em %, com 100 no último elemento.
+- Gravação: saídas primeiro, depois entradas; gravações que falham são listadas na faixa da tela.
+- Números montados para o `math.eval` com o "e" trocado por `string.uchar(0xF000)` (Lua API, 12.1, p. 51).
+- `pcall` em todos os eventos, com o erro do Lua na faixa da tela. Sem `on.save`/`on.restore`: a estrutura não pede.
+- Sintaxe não conferida antes da entrega: não há interpretador Lua no Mac.
+
+Resultados informados pelo usuário — Student Software:
+- Set Script sem erro; script, planilha e documento `bloco_01` montados conforme o passo a passo; "deu tudo certo, sem problemas".
+- Caso testado nas capturas de tela: 2 itens; item 1 "Terreno, projeto e outros", total 19800, modo 3, meses 1 a 4, valores 14700, 1700, 1700, 1700; item 2 "Construcao", total 35000, modo 2, meses 5 a 16, arredondamento {1,1,1}.
+- Layout na visualização Handheld: campos, linha de ajuda em fonte 7 e linha de teclas cabem na tela sem corte (capturas).
+- Tab, setas e digitação nos campos funcionam; Caps Lock aparece na barra do software.
+- `math.eval("pcc3412\\ci_dist(...)")` chamado pelo Lua devolve a lista ao script. **Candidato a regra.**
+- Colunas ligadas às listas `ci_*` gravadas pelo Lua, inclusive `ci_nomes` (lista de textos), conforme o relato do usuário. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- `var.store` de lista vazia (`ci_param_i` no modo 1): o caso das capturas não tem item no modo 1.
+- Planilha regravada com listas de outro tamanho (N diferente).
+- Qual evento o ⌫ do Mac dispara nos campos.
+- Tudo no aparelho, inclusive o layout e as teclas.
+
+Pendências:
+- Etapa 3 do Bloco 1 (bateria de testes), com T1 a T4 e o teste da validação 5.
+- Teste no aparelho.
+
+Commit: "Bloco 1: script Lua" (hash no `git log`; o registro entra no próprio commit).
