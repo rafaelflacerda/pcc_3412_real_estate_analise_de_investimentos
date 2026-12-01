@@ -291,3 +291,35 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 1: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 1 (parâmetros de atratividade), etapa 2: script Lua
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/01_bloco_parametros_atratividade.lua` (721 linhas, ASCII, conferido pelo hook).
+
+Decisões (aprovadas pelo usuário antes de programar):
+- Formulário por telas, no padrão do Bloco 2: tela 1 "Referencia" (perguntas 1 a 6), tela 2 "Taxas de atratividade" (perguntas 7 a 9, numa grade: Qtd, linhas tat 1 a 3 com Mult, Base e p, e Arred.) e tela 3 "Resultado". Tab segue a ordem das perguntas da estrutura; Enter calcula de qualquer tela.
+- Padrão por Enter da estrutura implementado como "campo vazio vale o padrão", mostrado entre parênteses na cor `ajuda`: Mult. ref. (1), Infl. ref. (= adiante), IR (15), p (0), Arred. (1,0.1).
+- Na origem 2, Mult. ref. e Infl. ref. somem da tela; linhas tat acima da Qtd ficam apagadas e a Tab as pula.
+- Validações: origem 1 ou 2; Qtd tat inteiro de 1 a 3; em cada tat, m > 0, base 1 ou 2 e 0 ≤ p < 100; método do arredondamento 0, 1, 2 ou 3; múltiplo > 0 só quando o método não é 0 (ajustes do usuário). Campos sem padrão vazios ou inválidos dão "falta valor". Na primeira falha nada é gravado e o foco vai ao campo do erro.
+- Tela Resultado: referência (ef bruta, nom bruta, nom liq, ef liq) e uma linha por tat (nom, ef, arred, eq bruta), com duas casas, e legenda em fonte 7 com moeda e "depois de impostos" (texto do usuário), quebrada entre palavras se não couber.
+- Planilha: A `pa_rot_ref`, B `pa_ref`, C `pa_rot_tat`, D `pa_tat_nom`, E `pa_tat_ef`, F `pa_tat_arr`, G `pa_eq_bruta`. `pa_rot_ref` e `pa_rot_tat` são rótulos fora da estrutura, aprovados pelo usuário, como o `ci_nomes` do Bloco 2.
+- Entradas gravadas com os padrões aplicados (`pa_origem` a `pa_arr`); na origem 2, `pa_mult_ref` = 1 e `pa_ipca_ref` = inflação adiante, os valores passados ao `pa_calcref`.
+- `pa_calctat` recebe os itens 3 e 4 do `pa_ref` devolvido pelo `math.eval`; retornos conferidos (tabela com 4 números), com faixa vermelha e código em caso de erro.
+
+Resultados informados pelo usuário — Student Software:
+- Set Script sem erro.
+- Documento `bloco_01.tns` montado conforme o passo a passo: script, cálculo do T3a, planilha com as colunas A a G ligadas e teste da validação de origem 3; o usuário relata que tudo saiu como esperado, sem nenhum erro.
+- Chamada encadeada pelo Lua: lista devolvida por `math.eval("pcc3412\\pa_calcref(...)")` usada como argumento de `math.eval("pcc3412\\pa_calctat(...)")`, conforme o relato. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Número negativo passado ao `math.eval` com hífen (`tostring` de um item negativo do `pa_ref`): nenhum caso da estrutura tem valor negativo.
+- Tudo no aparelho, inclusive o layout da grade da tela 2 e das colunas da tela Resultado, e as teclas.
+
+Pendências:
+- Etapa 3 do Bloco 1 (bateria de testes: T1, T2, T3a, T3b, T4, T5 e T6).
+- Teste no aparelho.
+
+Commit: "Bloco 1: script Lua" (hash no `git log`; o registro entra no próprio commit).
