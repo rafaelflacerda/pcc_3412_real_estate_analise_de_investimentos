@@ -19,13 +19,14 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 - Blocos em linha:
   - `If c Then:...:Else:...:EndIf`
   - `While c:...:EndWhile`
-  - `For i,1,n:...:EndFor` (sintaxe do Reference Guide, verbete For, p. 78; em linha, ainda não testado)
+  - `For i,1,n:...:EndFor` (sintaxe do Reference Guide, verbete For, p. 78). Em linha, dentro de `Func`, validado no Student Software em 2026-12-01 (Bloco 2, `ci_dist`); falta o aparelho.
   - `Func:Local a,b:...:Return x:EndFunc`
   - `Prgm:Local ...:...:EndPrgm`
 - Atribuição com `:=`. Os símbolos `≥ ≤ ≠ π` colam bem (validado).
 - Prefira os atalhos em ASCII `>=`, `<=`, `/=` e `pi` (Reference Guide, p. 259). Validados na colagem no Student Software em 2026-11-23; falta o aparelho.
 - Colar uma linha copiada de um arquivo de texto na linha de entrada da Calculator foi validado no Student Software em 2026-11-23; falta o aparelho. Colar várias linhas de uma vez não foi testado: oriente o usuário a copiar e colar uma linha por vez.
 - A maior linha já colada com sucesso tem 3.325 caracteres. Acima de 4.000 caracteres, avise e proponha dividir a função.
+- `-lista` (sinal negativo digitado como hífen) colado sem erro. Validado no Student Software em 2026-12-01 (Bloco 2, `ci_dist`); falta o aparelho.
 
 ## Semântica
 
@@ -37,6 +38,9 @@ Tudo aqui veio de erros reais ou de testes confirmados no projeto anterior (nove
 - `approx(List1)` devolve a lista em decimais (Reference Guide, p. 17). Validado no Student Software em 2026-11-24; falta o aparelho.
 - A maior `Func` já colada com sucesso tinha 51 variáveis locais num único `Local` (Student Software, 2026-11-24; falta o aparelho).
 - Uma função de biblioteca que devolve lista, usada na célula de fórmula de uma coluna de Lists & Spreadsheet (`=biblioteca\funcao(...)`), preenche a coluna com os elementos da lista. Validado no Student Software em 2026-11-24 (36 linhas); falta o aparelho.
+- `seq()` com variável `Local` dentro de `Func`, e `when()` dentro de `seq()`, funcionam. Validado no Student Software em 2026-12-01 (Bloco 2, `ci_dist`); falta o aparelho.
+- `{}` (lista vazia) é aceito como argumento de função de biblioteca. Validado no Student Software em 2026-12-01 (Bloco 2); falta o aparelho.
+- Uma lista devolvida por função de biblioteca pode ser guardada com `:=` numa variável e indexada (`tst_ref[3]`) como argumento de outra chamada à biblioteca. Validado no Student Software em 2026-12-01 (Bloco 1); falta o aparelho.
 
 ## Biblioteca `pcc3412`
 
