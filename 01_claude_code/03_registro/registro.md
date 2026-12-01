@@ -850,3 +850,27 @@ Pendências:
 - Usuário: revisar o manual e, se quiser, completar a seção 8.
 
 Commit: "Bloco 1: manual de uso" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 3: manual de uso
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/03_bloco_financiamento_producao/03_bloco_financiamento_producao_manual.txt` (389 linhas).
+
+Decisões:
+- Autorização do usuário, só nesta tarefa, para criar um arquivo de explicação, apesar da regra do CLAUDE.md.
+- Texto em ASCII puro, sem tabulações (conferido com grep e `file`), para colar também numa página Notes da calculadora.
+- O manual descreve o código atual (`.lua` e `.tib`). Divergências com a estrutura avisadas no chat: contrato opcional (vazio grava "-"; preenchido, inteiro de 0 a N); validações extras (`ci_soma` com N elementos, taxas > −100, arredondamentos, Conv. 0 ou 1, dados do item no Bloco 2); `fp_rotulos` fora da estrutura; TOTAL e % nas colunas J a L, não em linhas; somas feitas no Lua, não pelo `math.eval`.
+- Documento tirado de entradas anteriores deste registro: Bloco 3 no problema 1 de `bloco_03.tns` e das cópias `bloco_04.tns` e `bloco_05.tns`; N do Bloco 2 até o pagamento do saldo devedor (Caso 6: N = 19).
+- Conferência rápida com o T1 da bateria (Caso 4, Resolução Completa, p. 68), mais um teste de erro do mês do pagamento.
+- Arredondamento para cima de TR e juros e conversão truncada descritos como regra deduzida dos valores oficiais, como na estrutura.
+- A seção 8 do pedido chegou cortada ("os erros"); escrita com os erros mais prováveis de digitação, N, origem, modo e moeda.
+
+Hipóteses ainda não testadas:
+- Teclas, tempo do Enter e layout no aparelho, marcados como hipótese no manual.
+- Mensagem "Calcule o Bloco 2 antes" sem nenhum Bloco 2 calculado (retorno do `var.recall` para variável inexistente).
+- Colagem do manual numa página Notes.
+
+Pendências:
+- Usuário: revisar o manual e, se quiser, completar a seção 8.
+
+Commit: "Bloco 3: manual de uso" (hash no `git log`; o registro entra no próprio commit).

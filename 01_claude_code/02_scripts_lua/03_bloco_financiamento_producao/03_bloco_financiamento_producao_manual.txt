@@ -1,0 +1,389 @@
+MANUAL DO BLOCO 3 - FINANCIAMENTO A PRODUCAO
+
+Este manual descreve o que o script faz hoje (arquivos 03_bloco_financiamento_producao.lua e .tib).
+
+==================================================
+1. PARA QUE SERVE
+==================================================
+
+Monta o quadro do financiamento a producao: liberacoes, saldo devedor, juros, pagamento do saldo devedor e movimento mensal, em R$ mil nominais (reais correntes de cada mes).
+Converte o movimento mensal para R$ mil da moeda da base (mes 0) pelo deflator Ipca e soma com as contas da implantacao do Bloco 2: coluna "total da implantacao e do financiamento", em R$ mil da moeda da base.
+Fontes: Caso 4 (Lista Completa, p. 15; Resolucao Completa, p. 68), Caso 6 (Resolucao Completa, p. 109), slide 72, quadro 2 da Prova 2 e da Prova Substitutiva de 2021.
+
+==================================================
+2. ANTES DE USAR
+==================================================
+
+Documento e problema:
+- O Bloco 3 fica no problema 1 de bloco_03.tns, junto com o Bloco 2. As copias bloco_04.tns e bloco_05.tns tambem tem o Bloco 3 no problema 1. Na prova, use o documento mais completo.
+- Script do Bloco 3 numa pagina propria, separada da pagina do script do Bloco 2. Planilha do Bloco 3 em outra pagina do mesmo problema.
+- No cartao de testes: pagina 1.1 = script do Bloco 2; 1.2 = script do Bloco 3; 1.3 = planilha do Bloco 3.
+- Os dois scripts precisam estar no mesmo problema: as variaveis de um problema nao sao vistas por outro.
+
+Blocos que precisam estar calculados antes:
+- Bloco 2 (contas da implantacao), no mesmo problema. O Bloco 3 le ci_qtd_periodos (N) e ci_soma.
+- Na origem 2, le tambem ci_mes_i, ci_modo_i, ci_param_i e ci_total_i do item escolhido.
+- O Bloco 1 (parametros de atratividade) nao e usado aqui.
+
+Escolha do N (campo Periodos N do Bloco 2):
+- O Bloco 3 nao tem campo N. O N vem do Bloco 2.
+- O N tem de cobrir o prazo inteiro do ciclo: ate o mes do pagamento do saldo devedor (Bloco 3) e ate o ultimo recebimento das vendas (Bloco 4).
+- Exemplo: Caso 6. As contas da implantacao vao ate o mes 17 (Resolucao Completa, p. 98), mas as liberacoes vao ate o mes 18 e o pagamento e no mes 19 (p. 109). Use N = 19 no Bloco 2. Os meses 18 e 19 ficam com zero nas contas da implantacao.
+- Se o Pagto mes for maior que N, o Enter da erro. Aumente o N no Bloco 2, calcule o Bloco 2 de novo e depois o Bloco 3.
+- O Caso 4 nao tem contas da implantacao. Para usar o Bloco 3 sozinho, calcule no Bloco 2 um item qualquer so para ter o N (ver secao 7).
+
+Biblioteca pcc3412:
+- Documento pcc3412.tns na pasta MyLib, com ci_arred e ci_dist (Bloco 2) e fp_col (Bloco 3), definidas com Define LibPub.
+- Depois de copiar a biblioteca, atualize as bibliotecas (Refresh Libraries). No computador, validado. No aparelho, ainda nao testado.
+
+==================================================
+3. TELAS E CAMPOS
+==================================================
+
+As telas sao: "Bloco 3 - Liberacoes", "Taxas e pagamento" e "Resultado".
+Os quadradinhos no canto superior direito mostram em qual das tres telas voce esta.
+Numeros decimais com ponto (2.5), nunca com virgula. A virgula separa os elementos de uma lista.
+Cada campo pode receber uma conta, que a calculadora resolve (ex.: 25/300).
+O campo guarda o que foi digitado antes. Ao entrar num campo, o primeiro caractere digitado apaga o conteudo inteiro e comeca de novo.
+Na linha de baixo da tela aparece a ajuda do campo em que voce esta.
+Nenhum campo fica apagado (cinza). O campo Origem troca os campos da tela 1: origem 1 mostra "Meses"; origem 2 mostra "Item" e "Defas." na mesma linha. O campo que some e ignorado, mas guarda o que tinha.
+Texto cinza entre parenteses dentro de um campo vazio = padrao usado quando o campo fica vazio.
+
+--- Tela 1: "Bloco 3 - Liberacoes" ---
+
+Campo "Valor"
+- O que e: valor do financiamento, em R$ mil nominais.
+- Formato: numero maior que zero, positivo.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 4, 12700 (Lista Completa, p. 15; Resolucao Completa, p. 68).
+
+Campo "Contrato"
+- O que e: mes do contrato do financiamento. So informativo: aparece na tela Resultado e nao entra em nenhuma conta. O deflator conta sempre do mes 0.
+- Formato: inteiro de 0 a N.
+- Vazio: aceito. Aparece "(opcional)" e o Resultado mostra "contrato mes -".
+- Exemplo: Caso 4, mes 3 (Resolucao Completa, p. 68).
+
+Campo "Origem"
+- O que e: de onde vem a lista de meses de liberacao.
+  1 = voce digita os meses (campo Meses).
+  2 = copia os meses de um item do Bloco 2 e soma a defasagem (campos Item e Defas.).
+- Formato: 1 ou 2. Digite a Origem antes de passar ao campo seguinte, porque ela muda os campos da tela.
+- Vazio: nao tem padrao. Enter da erro.
+- Exemplo: Caso 4, origem 1. Caso 6, origem 2 (construcao, item 3 do Bloco 2).
+
+Campo "Meses" (so na origem 1)
+- O que e: os meses em que ha liberacao.
+- Formato: lista de meses inteiros separados por virgula, um a um. Cada mes entre 1 e N, sem repeticao. Nao aceita intervalo (5-19 vira a conta 5 menos 19).
+- Vazio: Enter da erro.
+- Exemplo: Caso 4, 5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 (Resolucao Completa, p. 68).
+
+Campo "Item" (so na origem 2, a esquerda)
+- O que e: numero do item do Bloco 2 cujos meses serao copiados.
+- Formato: inteiro de 1 ate o numero de itens do Bloco 2.
+- Vazio: Enter da erro.
+- Exemplo: Caso 6, item 3 (construcao, meses 6 a 17; Resolucao Completa, p. 98).
+
+Campo "Defas." (so na origem 2, a direita)
+- O que e: defasagem em meses. Cada mes do item + defasagem = mes de liberacao.
+- Formato: inteiro maior ou igual a 0. Os meses resultantes tem de ficar entre 1 e N.
+- Vazio: Enter da erro.
+- Exemplo: Caso 6, defasagem 1: construcao nos meses 6 a 17, liberacoes nos meses 7 a 18 (Resolucao Completa, p. 109).
+
+Campo "Modo"
+- O que e: como o valor do financiamento e distribuido pelos meses de liberacao.
+  1 = igual: valor dividido pela quantidade de meses.
+  2 = percentual: valor vezes o percentual de cada mes.
+  3 = valores: voce digita o valor de cada mes.
+  4 = mesma distribuicao do item copiado (so na origem 2). Item igual: como o modo 1. Item percentual: os mesmos percentuais. Item em valores: percentual = valor do mes do item / total do item.
+- Formato: 1, 2, 3 ou 4.
+- Vazio: Enter da erro.
+- Exemplo: Prova Substitutiva de 2021, quadro 2: modo 1 (14500 em 12 parcelas iguais). Caso 4: modo 2. Caso 6: modo 4.
+
+Campo "Param." (rotulo "Percent." no modo 2 e "Valores" no modo 3)
+- Modos 1 e 4: ignorado. Pode ficar vazio.
+- Modo 2: um percentual por mes, na ordem dos meses, como fracao de 1 (0.04 ou 4/100, nunca 4). A soma tem de dar 1 (100%).
+- Modo 3: um valor por mes, em R$ mil nominais, positivo. A soma tem de dar o Valor.
+- Quantidade de elementos = quantidade de meses.
+- Exemplo modo 2: Caso 4, 0.04,0.04,0.04,0.0625,0.0625,0.0625,0.0625,0.0925,0.0925,0.0925,0.0925,0.065,0.065,0.065,0.065 (Resolucao Completa, p. 68).
+
+--- Tela 2: "Taxas e pagamento" ---
+
+Campo "Arred. lib"
+- O que e: arredondamento das liberacoes, em tres numeros: metodo,multiplo,ajuste.
+  metodo: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais proximo (a metade vai para cima).
+  multiplo: 1, 10, 100 ... (R$ mil). Maior que zero.
+  ajuste: 1 = sim, 0 = nao. Com ajuste, o ultimo mes de liberacao recebe o Valor menos a soma dos outros meses ja arredondados.
+- Vazio: padrao 1,1,1 (para cima, de 1 em 1, com ajuste).
+- Metodo 0 (exato) nao faz ajuste. No modo 3, o arredondamento nao e usado, mas o campo, se preenchido, precisa de tres numeros validos.
+- No modo 4 o arredondamento e usado, mesmo quando o item copiado esta em valores.
+- Exemplo: Prova Substitutiva de 2021, 1,1,1: 14500 / 12 = 1208,33 vira 1209 nos meses 6 a 16 e o mes 17 recebe 1201.
+- Exemplo: Caso 6, 2,1,1 (para baixo): a resolucao usa 1216, nao 1217 (Resolucao Completa, p. 109).
+
+Campo "TR (%)"
+- O que e: TR, taxa efetiva em % ao ano, que corrige o saldo devedor em R$ mil nominais. O programa usa a TR mensal equivalente = (1 + TR/100)^(1/12) - 1. Sem impostos (este bloco nao tem impostos).
+- Formato: em %, como 2.5 (nunca 0.025). Maior que -100.
+- Vazio: Enter da erro.
+- Exemplo: Caso 4, 2.5 (Resolucao Completa, p. 68).
+
+Campo "Juros (%)"
+- O que e: taxa de juros do financiamento, efetiva em % ao ano (equivalente), aplicada sobre o saldo devedor em R$ mil nominais ja corrigido pela TR. Juros mensal = (1 + juros/100)^(1/12) - 1. Bruta: sem impostos.
+- Nao e taxa com capitalizacao mensal: nao use nom() nem eff() da calculadora para converter.
+- Formato: em %, como 12. Maior que -100.
+- Vazio: Enter da erro.
+- Exemplo: Caso 4, 12 (Resolucao Completa, p. 68). Prova 2 de 2021, 11.
+
+Campo "Ipca (%)"
+- O que e: inflacao Ipca, taxa efetiva em % ao ano (equivalente). Serve para o deflator = (1 + Ipca/100)^(mes/12), contado do mes 0.
+- Formato: em %, como 4.5. Maior que -100.
+- Vazio: Enter da erro.
+- Exemplo: Caso 4, 4.5: deflator do mes 5 = 1.018510 (Resolucao Completa, p. 68).
+- Caso 6: a resolucao usa 4 (p. 109); o enunciado diz 3,5. A bateria segue a resolucao.
+
+Campo "Pagto mes"
+- O que e: mes em que o saldo devedor e pago de uma vez.
+- Formato: inteiro, depois do ultimo mes de liberacao e no maximo N.
+- Vazio: Enter da erro.
+- Exemplo: Caso 4, mes 20 (Resolucao Completa, p. 68).
+
+Campo "Arr. contas" (linha de baixo, a esquerda)
+- O que e: arredondamento do ajuste pela TR e dos juros, em dois numeros: metodo,multiplo. Mesmos metodos do Arred. lib.
+- Vazio: padrao 1,1 (para cima, de 1 em 1).
+- Com metodo 0 (exato), o multiplo nao e conferido, mas o campo precisa dos dois numeros.
+- Exemplo: Caso 4, mes 6: ajuste = 508 x 0,206% = 1,05 vira 2; juros = 510 x 0,949% = 4,84 vira 5 (Resolucao Completa, p. 68).
+- O arredondamento para cima nao esta escrito no material: foi deduzido e conferido com o Caso 4, o Caso 6 e o slide 72.
+
+Campo "Conv." (linha de baixo, a direita)
+- O que e: como o movimento nominal vira moeda da base.
+  1 = truncar (corta as casas, em direcao ao zero).
+  0 = exato (com decimais).
+- Vazio: padrao 1.
+- Exemplo: Caso 4, mes 20: -13027 / 1.076119 = -12105,5 vira -12105 (Resolucao Completa, p. 68).
+- O truncamento tambem foi deduzido dos valores oficiais, nao esta escrito no material.
+
+--- Tela 3: "Resultado" ---
+
+Nao tem campos. Antes do primeiro calculo, mostra "Enter: calcula e grava as listas fp_*".
+
+==================================================
+4. COMO NAVEGAR
+==================================================
+
+Student Software (Mac), validado:
+- Tab ou seta para baixo: proximo campo. No ultimo campo, passa para a tela seguinte.
+- Shift+Tab ou seta para cima: campo anterior. No primeiro campo, volta para o ultimo campo da tela anterior.
+- Seta para a esquerda e para a direita: tela anterior e seguinte. Da ultima tela volta para a primeira, e vice-versa.
+- Na linha de Item e Defas. (e de Arr. contas e Conv.), Tab passa da esquerda para a direita.
+- Enter: valida e calcula, de qualquer tela.
+- Tecla de apagar: apaga o ultimo caractere. Para esvaziar um campo (ex.: Contrato), apague ate nao sobrar nada.
+- Sinal negativo: hifen. Nenhum campo deste bloco precisa de numero negativo.
+
+Aparelho (TI-Nspire CX II), tudo hipotese, ainda nao testado com este script:
+- tab, as setas do touchpad e enter devem funcionar como no Mac.
+- shift e depois tab deve voltar um campo.
+- del deve apagar o ultimo caractere.
+- ctrl e depois del (Clear) deve limpar o campo inteiro.
+- As teclas de virgula, ponto e divisao (que deve mandar /) precisam chegar ao script.
+- Sinal negativo: nao e necessario neste bloco.
+- O tempo do Enter (uma chamada ao ci_dist e seis ao fp_col) no aparelho nao foi medido.
+- Confira tudo isso no aparelho antes da prova (secao 7).
+
+==================================================
+5. RESULTADO
+==================================================
+
+Depois do Enter, se tudo estiver certo, o script vai para a tela Resultado e mostra a faixa verde "Calculado. Listas fp_* gravadas."
+
+Tela Resultado:
+- Primeira linha: N, mes do contrato ("-" se vazio) e mes do pagamento.
+- Colunas: TOTAL e %. % = TOTAL da linha / Valor do financiamento, com duas casas.
+- Liberacoes: soma das liberacoes, R$ mil nominais, positiva; % = 100.00%.
+- Juros: soma dos juros, R$ mil nominais, negativa. Caso 4: -905 e -7.13%.
+- Pagamento: pagamento do saldo devedor, R$ mil nominais, negativo. Caso 4: -12904 e -101.61%.
+- Mov. nominal: soma do movimento mensal, R$ mil nominais. Caso 4: -1109.
+- Mov. base: soma do movimento mensal em R$ mil da moeda da base, sem %. Caso 4: -725.
+- Implant. + financ.: soma da coluna total da implantacao e do financiamento, R$ mil da moeda da base, sem %.
+- Linha de ajuda: "Liberacoes a mov. nominal: R$ mil nominais; demais: moeda da base".
+
+Planilha (Lists & Spreadsheet, mesmo problema), colunas ligadas as listas (Var > Link To):
+- A ci_meses (do Bloco 2): meses 1 a N. Coluna "mes" do quadro.
+- B fp_lib: liberacoes, R$ mil nominais, positivas. Coluna "liberacoes".
+- C fp_saldo: saldo devedor, R$ mil nominais. Coluna "saldo devedor". No mes do pagamento mostra o saldo pago; depois, zero.
+- D fp_juros: juros do mes, R$ mil nominais, negativos. Coluna "juros".
+- E fp_pag: pagamento do saldo devedor, R$ mil nominais, negativo, so no mes do pagamento. Coluna "pagamento".
+- F fp_mov_nom: movimento mensal = liberacao + juros + pagamento, R$ mil nominais. Coluna "movimento mensal".
+- G fp_deflator: deflator Ipca = (1 + Ipca/100)^(mes/12). Coluna "deflator".
+- H fp_mov_base: movimento mensal / deflator (truncado se Conv. = 1), R$ mil da moeda da base. Coluna "movimento mensal na base".
+- I fp_total_base: ci_soma (Bloco 2) + fp_mov_base, R$ mil da moeda da base. Coluna "total da implantacao e do financiamento". E a lista que o Bloco 5 le.
+- J fp_rotulos: nomes das linhas de K (liberacoes, juros, pagamento, mov nominal, mov base, implant + financ).
+- K fp_totais: os 6 TOTAIS da tela Resultado. Linha TOTAL do quadro.
+- L fp_perc: os 4 percentuais, em % (-7.126 = -7,13%). Linha % do quadro.
+
+Diferenca em relacao ao quadro da prova: no quadro, TOTAL e % sao linhas acima dos meses. Aqui ficam nas colunas J, K e L.
+No quadro da prova, valores negativos costumam vir entre parenteses: (905) = -905.
+O numero de casas do deflator e dos % depende do formato de exibicao do documento.
+Meses sem movimento ficam com zero.
+
+O script tambem grava as entradas: fp_valor, fp_mes_contrato, fp_origem, fp_item, fp_defasagem, fp_mes, fp_modo, fp_param, fp_arr, fp_taxa_tr, fp_taxa_juros, fp_taxa_ipca, fp_mes_pag, fp_arr_conta e fp_conv.
+
+==================================================
+6. MENSAGENS
+==================================================
+
+Faixa vermelha = nada foi calculado nem gravado (exceto "Nao gravou"). O foco vai para o campo com problema. A faixa some quando voce digita.
+
+"Calcule o Bloco 2 antes (ci_qtd_periodos, ci_soma)"
+- O Bloco 2 nao foi calculado neste problema, ou ci_soma nao tem N elementos. Calcule o Bloco 2 e de Enter de novo no Bloco 3.
+- O caso sem nenhum Bloco 2 calculado nao foi testado.
+
+"Valor deve ser > 0"
+- Valor vazio, zero, negativo ou conta invalida.
+
+"Contrato: vazio ou inteiro de 0 a N"
+- Contrato com decimal, negativo ou maior que N. Corrija ou apague o campo.
+
+"Origem deve ser 1 ou 2"
+- Corrija o campo Origem.
+
+"Meses: mes invalido na lista"
+- Algum elemento de Meses nao e numero (letra, virgula dobrada, virgula no fim).
+
+"Meses: falta pelo menos um mes"
+- Meses vazio na origem 1.
+
+"Calcule o Bloco 2 antes (ci_qtd_itens)"
+- Origem 2 sem o Bloco 2 calculado.
+
+"Item deve ser inteiro de 1 a X"
+- X = numero de itens do Bloco 2. Corrija o Item.
+
+"Defas. deve ser inteiro >= 0"
+- Defasagem vazia, negativa ou com decimal.
+
+"Item i: faltam ci_mes, ci_modo ou ci_total"
+- O Bloco 2 nao gravou os dados desse item. Calcule o Bloco 2 de novo.
+
+"Item i: ci_mes vazio"
+- O item escolhido nao tem meses no Bloco 2.
+
+"Mes X fora de 1 a N = Y"
+- Mes zero, negativo, com decimal ou maior que N. Na origem 2, mes do item + defasagem passou de N. Corrija os meses ou a defasagem, ou aumente o N no Bloco 2.
+
+"Mes X repetido"
+- O mesmo mes aparece duas vezes na lista.
+
+"Modo deve ser 1, 2, 3 ou 4"
+- Corrija o campo Modo.
+
+"Modo 4 so com origem 2"
+- O modo 4 copia a distribuicao de um item: use origem 2 ou outro modo.
+
+"Percent.: valor invalido" ou "Valores: valor invalido"
+- Algum elemento nao e numero.
+
+"Percent.: A para B meses" ou "Valores: A para B meses"
+- A quantidade de percentuais ou valores (A) e diferente da quantidade de meses (B). Inclui o campo vazio nos modos 2 e 3.
+
+"Soma dos percentuais = X%"
+- No modo 2, os percentuais nao somam 100%. Se aparecer 400% ou 10000%, voce digitou em % (4) em vez de fracao (0.04).
+
+"Valor - soma dos valores = X"
+- No modo 3, a soma dos valores nao fecha com o Valor. X e quanto falta (positivo) ou sobra (negativo).
+
+"Item i: ci_param falta ou nao bate com ci_mes"
+- Modo 4 com item percentual ou em valores, mas o Bloco 2 nao gravou os percentuais ou valores do item. Calcule o Bloco 2 de novo.
+
+"Item i: ci_modo invalido"
+- O modo gravado pelo Bloco 2 para o item nao e 1, 2 ou 3. Calcule o Bloco 2 de novo.
+
+"Arred. lib precisa de 3 numeros"
+"Arred. lib: metodo deve ser 0, 1, 2 ou 3"
+"Arred. lib: multiplo deve ser > 0"
+"Arred. lib: ajuste deve ser 1 (sim) ou 0 (nao)"
+- Corrija o Arred. lib, ou apague o campo para usar 1,1,1.
+
+"TR: falta valor ou valor invalido" (o mesmo para Juros e Ipca)
+- Campo vazio ou com virgula decimal (2,5 vira lista). Digite 2.5.
+
+"TR: deve ser > -100" (o mesmo para Juros e Ipca)
+- Taxa menor ou igual a -100%.
+
+"Pagto: depois do mes X e <= N = Y"
+- X = ultimo mes de liberacao. O pagamento tem de ser depois dele e no maximo N. Se o pagamento estiver certo, aumente o N no Bloco 2.
+
+"Arr. contas: digite metodo,multiplo"
+"Arr. contas: metodo deve ser 0, 1, 2 ou 3"
+"Arr. contas: multiplo deve ser > 0"
+- Corrija o Arr. contas, ou apague o campo para usar 1,1.
+
+"Conv. deve ser 1 (truncar) ou 0 (exato)"
+- Corrija o Conv., ou apague o campo para usar 1.
+
+"Erro no ci_dist, codigo X"
+"Erro no fp_col (coluna c), codigo X"
+- A biblioteca nao respondeu. Causa provavel: pcc3412 fora da MyLib, sem ci_dist ou fp_col, ou bibliotecas nao atualizadas. Confira e atualize as bibliotecas.
+
+"Nao gravou: (nomes das listas)"
+- O calculo foi feito, mas as listas citadas nao foram gravadas. A planilha pode estar com valores antigos nessas colunas. Anote e calcule de novo.
+
+"ERRO Lua: ..."
+- Erro interno do script. Tire uma foto da tela e, no computador, veja o Console do Script Editor.
+
+Faixa verde "Calculado. Listas fp_* gravadas."
+- Tudo certo. Confira a tela Resultado e a planilha.
+
+==================================================
+7. CONFERENCIA RAPIDA (T1, Caso 4, Resolucao Completa, p. 68)
+==================================================
+
+Antes, no Bloco 2 (item ficticio, so para ter N = 21; o Caso 4 nao tem contas da implantacao):
+Periodos N 21; Itens 1. Item 1: Nome teste; Total 1000; Modo 1; Meses 1; Arred. 1,1,1. Enter.
+
+No Bloco 3, tela Liberacoes:
+Valor 12700; Contrato 3; Origem 1;
+Meses 5,6,7,8,9,10,11,12,13,14,15,16,17,18,19; Modo 2;
+Percent. 0.04,0.04,0.04,0.0625,0.0625,0.0625,0.0625,0.0925,0.0925,0.0925,0.0925,0.065,0.065,0.065,0.065
+
+Tela Taxas e pagamento:
+Arred. lib 1,1,1; TR 2.5; Juros 12; Ipca 4.5; Pagto mes 20; Arr. contas 1,1; Conv. 1.
+
+Enter.
+
+Esperado na tela Resultado (faixa verde):
+N = 21   contrato mes 3   pagamento mes 20
+Liberacoes 12700; 100.00%
+Juros -905; -7.13%
+Pagamento -12904; -101.61%
+Mov. nominal -1109; -8.73%
+Mov. base -725
+Implant. + financ. -1725 (-1000 do item ficticio - 725)
+
+Esperado na planilha (alguns meses):
+- mes 5: liberacao 508; saldo 508; juros 0; mov. nominal 508; deflator 1.018510; mov. base 498.
+- mes 6: liberacao 508; saldo 1018; juros -5; mov. nominal 503; mov. base 492.
+- mes 19: liberacao 822; saldo 12877; juros -115; mov. nominal 707; mov. base 659.
+- mes 20: saldo 12904; juros -123; pagamento -12904; mov. nominal -13027; mov. base -12105.
+- mes 21: tudo zero, deflator 1.080074.
+
+Teste de erro: troque Pagto mes para 22. Enter. Deve aparecer "Pagto: depois do mes 19 e <= N = 21" em vermelho. Volte para 20.
+
+==================================================
+8. CUIDADOS NA PROVA
+==================================================
+
+- N curto demais: o N do Bloco 2 tem de ir ate o mes do pagamento do saldo devedor (e ate o ultimo recebimento do Bloco 4), nao so ate o fim da construcao.
+- Ordem: calcule o Bloco 2 antes. Se mudar o Bloco 2, de Enter de novo no Bloco 3 (e depois nos Blocos 4 e 5).
+- Taxas em %: TR 2.5, Juros 12, Ipca 4.5. Nunca 0.025.
+- Percentuais de distribuicao em fracao: 0.04 ou 4/100, nunca 4. E o contrario das taxas.
+- Decimal com ponto: 2,5 vira lista e da erro. Use 2.5.
+- Intervalo de meses: 5-19 nao funciona. Digite todos os meses.
+- Valor positivo: digite 12700, nao -12700. O programa poe os sinais (juros e pagamento negativos).
+- Origem: digite a Origem antes de ir para o campo seguinte. Na origem 2, confira o Item e a Defas.
+- Defasagem: o mes de liberacao e o mes do item mais a defasagem (Caso 6: construcao 6 a 17, defasagem 1, liberacoes 7 a 18).
+- Modo 4 so com origem 2. No modo 4, o Param. e ignorado.
+- Arred. lib: confira na resolucao se a liberacao vai para cima ou para baixo (Caso 6 usa para baixo: 2,1,1).
+- Campos guardam o calculo anterior: confira Arred. lib, Arr. contas e Conv. (vazio = padrao 1,1,1 / 1,1 / 1).
+- Inflacao: confira se o enunciado e a resolucao usam a mesma taxa (Caso 6: enunciado 3,5%, resolucao 4%).
+- Contrato nao muda nenhuma conta. O deflator conta do mes 0 (data-base), nao do contrato.
+- Moedas: liberacoes, saldo, juros, pagamento e movimento mensal em R$ mil nominais. Movimento na base e total da implantacao e do financiamento em R$ mil da moeda da base. Nao some colunas nominais com colunas na base.
+- Arredondamento para cima de TR e juros e truncamento na conversao foram deduzidos dos valores oficiais (Caso 4, Caso 6, slide 72). Se a prova mostrar outra regra, mude Arr. contas ou Conv.
+- Nada foi testado no aparelho ainda: faca a conferencia da secao 7 no aparelho antes da prova.
