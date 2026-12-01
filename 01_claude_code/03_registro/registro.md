@@ -874,3 +874,28 @@ Pendências:
 - Usuário: revisar o manual e, se quiser, completar a seção 8.
 
 Commit: "Bloco 3: manual de uso" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 4: manual de uso
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/04_bloco_receitas_vendas/04_bloco_receitas_vendas_manual.txt` (461 linhas).
+
+Decisões:
+- Autorização do usuário, só nesta tarefa, para criar um arquivo de explicação, apesar da regra do CLAUDE.md.
+- Texto em ASCII puro, sem tabulações (conferido com grep e `file`), para colar também numa página Notes da calculadora.
+- O manual descreve o código atual (`.lua` e `.tib`). Divergências e acréscimos em relação à estrutura avisados no chat: TOTAL e % nas colunas K a M da página "quadro", não em linhas; listas fora da estrutura (`cv_q_*`, `cv_rotulos`); validações extras (Bloco 2 calculado, percentuais em decimal, arredondamento, Preco tot. e Unid. opcionais); no modo 2, `cv_receita`, `cv_fluxo` e `cv_imp_col` zerados.
+- Exemplos conferidos nas páginas: Caso 6 (Lista Completa, p. 29; Resolução Completa, p. 103), Caso 4 (Lista Completa, p. 15), Prova 2 de 2021 (p. 2, 4, 5 e 8) e Prova Substitutiva de 2021 (p. 6).
+- Colunas da página "quadro" ligadas às colunas do Caso 6 e do quadro 3 de 2021. A coluna "unidades vendidas" não é calculada.
+- Página "detalhe" descrita como ainda não montada; as listas dela são lidas na Calculator.
+- Conferência rápida com o T2 da bateria (Prova 2 de 2021, item a), com um Bloco 2 qualquer de N = 18 (o Bloco 4 só lê `ci_qtd_periodos` e `ci_meses`), mais o teste de erro de Impostos `4`.
+- A seção 8 do pedido chegou cortada ("os erros"); escrita com os erros mais prováveis de digitação, N, base das contas, arredondamento e forma 3.
+
+Hipóteses ainda não testadas:
+- Teclas, tempo do Enter e layout no aparelho, marcados como hipótese no manual.
+- Bateria do Bloco 4 ainda não rodada (salvo o T1 da etapa 2), inclusive o T2 usado na conferência rápida.
+- Colagem do manual numa página Notes.
+
+Pendências:
+- Usuário: revisar o manual e, se quiser, completar a seção 8.
+
+Commit: "Bloco 4: manual de uso" (hash no `git log`; o registro entra no próprio commit).

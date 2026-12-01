@@ -1,0 +1,461 @@
+MANUAL DO BLOCO 4 - RECEITA DE VENDAS (COMERCIALIZACAO)
+
+Este manual descreve o que o script faz hoje (arquivos 04_bloco_receitas_vendas.lua e .tib).
+
+==================================================
+1. PARA QUE SERVE
+==================================================
+
+Monta o quadro "fluxo do orcamento da receita liquida de vendas": receita de cada lote, preparo da comercializacao, pp&m, corretagem, impostos e receita de vendas depois de impostos, mes a mes, com TOTAL e %.
+E o quadro do Caso 6 (Resolucao Completa, p. 103) e a parte de vendas do quadro 3 das provas de 2021 (Prova 2 de 2021, p. 8).
+
+Moeda: todos os valores em R$ mil da moeda da base (poder de compra da data-base, pelo Ipca).
+Sinais: receitas positivas; preparo, pp&m, corretagem e impostos negativos. Voce digita tudo positivo: o programa poe o sinal.
+Este bloco nao usa taxa de juros nem de inflacao. Os percentuais (impostos, desconto, corretagem, pp&m, parcelas) sao fracoes de um valor, digitados em decimal: 0.04 = 4%.
+
+==================================================
+2. ANTES DE USAR
+==================================================
+
+Documento e problema:
+- Segundo o registro, o Bloco 4 fica no problema 1 de bloco_04.tns, junto com os Blocos 2 e 3. E o documento da prova.
+- No problema 1, depois das paginas dos Blocos 2 e 3, vem as paginas do Bloco 4: script, planilha "quadro" e planilha "detalhe".
+- A planilha "detalhe" ainda nao esta montada (ficou para depois). Ate la, as listas dela se leem na Calculator (secao 5).
+
+Blocos que precisam estar calculados antes:
+- Bloco 2 (contas da implantacao), no mesmo problema. O Bloco 4 le dele so o N (ci_qtd_periodos) e a lista de meses (ci_meses).
+- O Bloco 3 nao e necessario para o Bloco 4.
+- O Bloco 5 le do Bloco 4 a lista cv_rec_liq. Por isso, calcule o Bloco 4 antes do Bloco 5.
+
+Escolha do N (no Bloco 2):
+- N e o numero de meses do quadro inteiro.
+- Tem de ir ate o ultimo recebimento das vendas (repasse) e o ultimo pagamento do ciclo.
+- Caso 6: repasses no mes 19 (Lista Completa, p. 29). Use N = 19, embora a construcao acabe no mes 17.
+- Prova 2 de 2021: repasse no mes 18 (p. 4). Use N = 18.
+- Caso 4: repasses no mes 20 e ROL com 21 meses (Resolucao Completa, p. 56). Use N = 21.
+- Se mudar o N, calcule o Bloco 2 de novo e depois tecle Enter no Bloco 4 de novo. A planilha do Bloco 4 so muda quando o Bloco 4 e calculado.
+
+Biblioteca pcc3412:
+- Documento pcc3412.tns na pasta MyLib, com ci_arred e ci_dist (do Bloco 2) e cv_imp (do Bloco 4), definidas com Define LibPub.
+- Depois de copiar ou alterar a biblioteca, atualize as bibliotecas (Refresh Libraries). No computador, isso foi feito e validado. No aparelho, ainda nao foi testado.
+
+==================================================
+3. TELAS E CAMPOS
+==================================================
+
+Telas:
+- Modo 1 (detalhado): Geral; Preparo e pp&m geral; para cada lote, "Lote l - nome" e "Lote l - parcelas"; Resultado.
+- Modo 2 (ROL informada), forma 1: Geral e Resultado.
+- Modo 2, forma 2: Geral, "ROL - parcelas" e Resultado.
+O titulo mostra o nome da tela e a posicao, por exemplo "3/7" (tela 3 de 7).
+
+Regras de digitacao (valem para todos os campos):
+- Decimal com ponto (0.04), nunca com virgula. A virgula separa os elementos de uma lista.
+- Listas separadas por virgula, sem intervalo: 6,7,8,9 (6-9 vira a conta 6 menos 9).
+- Campo numerico aceita conta, que a calculadora resolve: 0.7*42000, 15/100.
+- O campo guarda o que foi digitado antes, mesmo depois do calculo.
+- Ao entrar num campo, o primeiro caractere digitado apaga o conteudo inteiro e comeca de novo. Se voce apagar primeiro, edita o fim do texto.
+- Campo vazio mostra o padrao entre parenteses, em cinza, por exemplo (1,1,1). Vazio vale esse padrao. Campo sem padrao nao pode ficar vazio.
+- Campo apagado (rotulo e texto em cinza) nao se aplica: e ignorado no calculo e a Tab pula. O que estiver escrito nele continua guardado.
+- Digite primeiro os campos que montam as telas e acendem os outros: Modo, Forma, Lotes, Parc., Prep., pp&m, Corr. e os Modos de distribuicao.
+
+Campos de distribuicao pelos meses (iguais em preparo, pp&m, corretagem e parcelas):
+- "Modo": 1 = igual (total dividido pela quantidade de meses); 2 = percentual (um % por mes); 3 = valores por periodo (um valor por mes). Sem padrao.
+- "Arred." ou "Arr.": tres numeros metodo,multiplo,ajuste.
+  metodo: 0 = exato, 1 = para cima, 2 = para baixo, 3 = mais proximo.
+  multiplo: 1, 10, 100 ... (R$ mil da moeda da base).
+  ajuste: 1 = sim, 0 = nao. Com ajuste, o ultimo mes recebe o total menos a soma dos outros meses ja arredondados. Metodo 0 nao ajusta.
+  Padrao (vazio): 1,1,1. No modo 3 o arredondamento nao e usado, mas o campo tem de ser valido.
+  Item com um so mes: o mes recebe o total exato, sem arredondamento.
+- "Meses": lista de meses inteiros entre 1 e N, sem repeticao. Nao precisam ser seguidos. Sem padrao.
+- "Param." (o rotulo vira "Percent." no modo 2 e "Valores" no modo 3): apagado no modo 1.
+  Modo 2: um % por mes, em decimal, na ordem dos meses; a soma tem de dar 1.
+  Modo 3: um valor por mes, em R$ mil da moeda da base, positivo; a soma tem de dar o total do item.
+  Quantidade de elementos = quantidade de meses.
+
+--- Tela Geral (titulo "Bloco 4 - Geral") ---
+
+Campo "Modo"
+- O que e: 1 = detalhado (lotes, parcelas e contas conexas); 2 = ROL informada (receita operacional liquida, ja liquida de impostos, pp&m e corretagem).
+- Formato: 1 ou 2. Sem padrao.
+- Muda as telas: no modo 2 somem as telas de preparo e de lotes e os campos de impostos e lotes.
+- Exemplo: Caso 6 = 1 (Lista Completa, p. 29). Caso 4 = 2 (Lista Completa, p. 15).
+
+Campo "Forma"
+- O que e: como a ROL e informada. 1 = mes a mes; 2 = total e parcelas.
+- Formato: 1 ou 2. Sem padrao.
+- Apagado: fora do modo 2 (Modo 1 ou vazio).
+- Exemplo: Caso 4, forma 1 com a ROL da Resolucao Completa, p. 56; forma 2 com total e parcelas da Lista Completa, p. 15.
+
+Campo "ROL" (modo 2, forma 1)
+- O que e: ROL de cada mes, do mes 1 ao mes N.
+- Formato: lista com exatamente N valores, em R$ mil da moeda da base, ja depois de impostos. Meses sem receita = 0.
+- Sem padrao.
+- Exemplo: Caso 4 (Resolucao Completa, p. 56), N = 21:
+  294,497,278,504,515,486,267,465,278,375,436,395,261,373,433,331,258,0,0,22854,0
+
+Campo "Total" (modo 2, forma 2)
+- O que e: total da ROL, em R$ mil da moeda da base, ja depois de impostos.
+- Formato: numero > 0. Sem padrao.
+- Exemplo: Caso 4 = 29300 (Lista Completa, p. 15).
+
+Campo "Parc." (modo 2, forma 2)
+- O que e: numero de parcelas da ROL. Acende as linhas da tela "ROL - parcelas".
+- Formato: inteiro de 1 a 3. Sem padrao.
+- Exemplo: Caso 4 = 2 (receita ate as chaves e repasses, Lista Completa, p. 15).
+
+Campo "Impostos" (modo 1)
+- O que e: % dos impostos sobre a receita recebida em cada mes.
+- Formato: decimal, de 0 ate menos de 1 (0.04 = 4%). Sem padrao.
+- Exemplo: Caso 6 = 0.04 (item xii, Lista Completa, p. 29). Prova 2 de 2021 = 0.04 (p. 4).
+
+Campo "Arr. imp." (modo 1)
+- O que e: arredondamento dos impostos de cada mes (metodo,multiplo,ajuste). Com ajuste, o ultimo mes com receita recebe o % vezes a receita total menos os impostos dos outros meses.
+- Padrao: 1,1,1.
+- Exemplo: Caso 6 = 1,1,1: 4% de 1110 = 44,4 vira 45; no mes 19, 1680 - 242 = 1438 (Resolucao Completa, p. 103).
+
+Campo "Lotes" (modo 1)
+- O que e: numero de lotes de venda (vendas num momento, com sua forma de recebimento). Define quantas telas de lote aparecem.
+- Formato: inteiro de 1 a 4. Sem padrao. Vazio ou invalido mostra so o lote 1.
+- Exemplo: Caso 6 = 2 (lancamento e entrega, Lista Completa, p. 29).
+
+Campo "Preco tot." (modo 1)
+- O que e: preco total do empreendimento, em R$ mil da moeda da base. So e usado pelos lotes na forma 3.
+- Formato: numero >= 0. Padrao: vazio = 0 = nao informado.
+- Exemplo: Caso 6 = 42000 (29400 + 12600, Lista Completa, p. 29).
+
+Campo "Unid." (modo 1)
+- O que e: total de unidades. So confere os lotes na forma 2 (a soma das unidades dos lotes tem de dar esse numero).
+- Formato: inteiro >= 0. Padrao: vazio = 0 = nao confere.
+- Exemplo: Prova 2 de 2021 = 100 (p. 2).
+
+--- Tela "Preparo e pp&m geral" (so no modo 1) ---
+
+Linha 1: "Prep." | "Modo" | "Arred."
+- Prep.: total do preparo da comercializacao, em R$ mil da moeda da base. Numero >= 0. Padrao (0) = nao tem.
+- Modo e Arred.: ver "Campos de distribuicao". Apagados com Prep. vazio ou 0.
+- Exemplo: Caso 6, item iv = 840 nos meses 3 a 6 (Lista Completa, p. 29); Modo 1; Arred. 1,1,1. Resultado: (210) por mes (Resolucao Completa, p. 103).
+
+Linha 2: "Meses" | "Param."
+- Do preparo. Apagados com Prep. vazio ou 0.
+- Exemplo: Caso 6 = 3,4,5,6.
+
+Linha 3: "pp&m" | "Valor" | "Modo" | "Arr."
+- pp&m: tipo da pp&m geral (do empreendimento inteiro, sem ligacao com um lote). 0 = nao tem; 1 = valor; 2 = % da RBV. Padrao (0).
+- Valor: tipo 1 = valor em R$ mil da moeda da base, > 0; tipo 2 = % da RBV em decimal, maior que 0 e menor que 1 (0.045 = 4,5%). Sem padrao.
+- RBV (receita bruta de vendas) = soma dos precos dos lotes sem desconto.
+- Modo e Arr.: ver "Campos de distribuicao".
+- Valor, Modo, Arr., Meses e Param. ficam apagados com pp&m vazio ou 0.
+- Exemplo: Prova 2 de 2021 = tipo 2, Valor 0.045, mes 4 (p. 4). Modo 1; Arr. 1,1,1. Resultado: (2025) no mes 4.
+
+Linha 4: "Meses" | "Param."
+- Da pp&m geral.
+- Exemplo: Prova 2 de 2021 = 4.
+
+--- Tela "Lote l - nome" (so no modo 1, uma por lote) ---
+
+Linha 1: "Nome" | "Forma" | "Parc."
+- Nome: texto livre, sem acento. Aparece no titulo, no Resultado e na coluna K da planilha. Padrao (lote l).
+  Exemplo: Caso 6 = lancamento e entrega.
+- Forma: como sai o preco do lote. 1 = valor total; 2 = unidades vezes preco unitario; 3 = % das unidades vezes Preco tot. Sem padrao.
+  Exemplo: Caso 6 = forma 1 (29400) ou forma 3 (0.7 de 42000, velov 70%). Prova 2 de 2021 = forma 2 (50 unidades de 450).
+- Parc.: numero de parcelas de recebimento do lote, inteiro de 1 a 3. Acende as linhas da tela "Lote l - parcelas". Sem padrao.
+  Exemplo: Caso 6 = 2 (entrada e repasse).
+
+Linha 2: "Valor" | "Unit." | "Desc."
+- Valor: forma 1 = preco do lote em R$ mil da moeda da base, > 0; forma 2 = numero de unidades, inteiro > 0; forma 3 = % das unidades em decimal, maior que 0 ate 1 (0.7 = 70%). Sem padrao.
+  Exemplo: Caso 6, lancamento = 29400 (forma 1) ou 0.7 (forma 3). Prova 2 de 2021 = 50 (forma 2).
+- Unit.: preco unitario em R$ mil da moeda da base, > 0. Sem padrao. Apagado fora da forma 2.
+  Exemplo: Prova 2 de 2021 = 450 (p. 4).
+- Desc.: desconto sobre o preco do lote, em decimal, de 0 ate menos de 1. Padrao (0).
+  Exemplo: Prova 2 de 2021, item b = 0.05 na venda ao investidor (p. 5).
+- O preco do lote usado nas parcelas e na corretagem e o preco com desconto. A RBV usa o preco sem desconto.
+
+Linha 3: "pp&m" | "Valor" | "Modo" | "Arr."
+- pp&m do lote (despesa da campanha de venda deste lote). Mesmas regras da pp&m geral: tipo 0, 1 ou 2; Valor em R$ mil da moeda da base ou % da RBV em decimal.
+- Apagados (menos o tipo) com pp&m vazio ou 0.
+- Exemplo: Caso 6, lancamento = tipo 1, Valor 840, Modo 1, Arr. 1,1,1, meses 6 a 9 (item vii). Entrega = tipo 1, Valor 630, Modo 1, Arr. 1,10,1, meses 15 a 18 (item x): (160) nos meses 15 a 17 e (150) no 18 (Resolucao Completa, p. 103).
+
+Linha 4: "Meses" | "Param."
+- Da pp&m do lote.
+- Exemplo: Caso 6, lancamento = 6,7,8,9.
+
+Linha 5: "Corr." | "Pct" | "Modo" | "Arr."
+- Corr.: 1 = o lote paga corretagem; 0 = nao paga. Padrao (0).
+- Pct: % sobre o preco do lote com desconto, em decimal, maior que 0 e menor que 1. Sem padrao.
+- Pct, Modo, Arr., Meses e Param. ficam apagados com Corr. vazio ou 0.
+- Exemplo: Caso 6 = Corr. 1, Pct 0.045 (item xi, "pagas contra a entrada", Lista Completa, p. 29), Modo 1, Arr. 1,10,1. Lancamento: (340) nos meses 6 a 8 e (303) no 9 (Resolucao Completa, p. 103).
+- Exemplo: Prova 2 de 2021 = Corr. 1, Pct 0.04, no mes da venda (p. 4).
+
+Linha 6: "Meses" | "Param."
+- Da corretagem.
+- Exemplo: Caso 6, lancamento = 6,7,8,9 (meses da entrada). Prova 2 de 2021, lote do mes 4 = 4.
+
+--- Tela "Lote l - parcelas" (so no modo 1, uma por lote) ---
+
+Tres pares de linhas, um por parcela de recebimento. So ficam acesas as parcelas 1 ate Parc. do lote. Se Parc. estiver vazio, todas ficam apagadas e a ajuda diz "Sem campos ativos: defina Parc. (no lote ou na ROL)".
+
+Linha da parcela: "Pp %" | "Modo" | "Arred."
+- Pp %: % do preco do lote com desconto, em decimal, maior que 0 ate 1. As parcelas do lote somam 1. Sem padrao.
+- Modo e Arred.: ver "Campos de distribuicao".
+- Exemplo: Caso 6, lancamento: P1 % = 0.15, Modo 1, Arred. 1,10,1 (entrada 4410: 1110 nos meses 6 a 8 e 1080 no 9); P2 % = 0.85, Modo 1, Arred. 1,1,1 (repasse 24990 no mes 19) (Resolucao Completa, p. 103).
+
+Linha seguinte: "Meses" | "Param."
+- Exemplo: Caso 6, lancamento: P1 meses 6,7,8,9; P2 mes 19.
+
+--- Tela "ROL - parcelas" (so no modo 2, forma 2) ---
+
+Igual a tela de parcelas do lote, com as parcelas 1 ate Parc. da tela Geral.
+- Pp %: % do total da ROL, em decimal, maior que 0 ate 1. As parcelas somam 1.
+- Exemplo: Caso 4 (Lista Completa, p. 15):
+  P1 % = 0.22; Modo 3; Meses 1,2,...,17 (todos, um a um); Valores 294,497,278,504,515,486,267,465,278,375,436,395,261,373,433,331,258 (soma 6446, Resolucao Completa, p. 56).
+  P2 % = 0.78; Modo 1; Meses 20. Resultado: 22854 no mes 20.
+
+--- Tela Resultado ---
+
+Nao tem campos. Antes do primeiro calculo, mostra "Enter: calcula e grava as listas cv_*".
+
+==================================================
+4. COMO NAVEGAR
+==================================================
+
+Student Software (Mac), validado:
+- Tab ou seta para baixo: proximo campo aceso. No ultimo campo, passa para a tela seguinte.
+- Shift+Tab ou seta para cima: campo anterior. No primeiro campo, volta para o ultimo campo aceso da tela anterior.
+- Seta para a esquerda e para a direita: tela anterior e seguinte. Da ultima tela volta para a primeira, e vice-versa.
+- Enter: valida e calcula, de qualquer tela.
+- Tecla de apagar (delete do Mac): apaga o ultimo caractere. Para esvaziar um campo, apague ate nao sobrar nada.
+- Sinal negativo: nenhum campo deste bloco precisa de numero negativo. Se digitar, e o hifen.
+
+Aparelho (TI-Nspire CX II), tudo hipotese, ainda nao testado com este script:
+- tab, as setas do touchpad e enter devem funcionar como no Mac.
+- shift e depois tab deve voltar um campo.
+- del deve apagar o ultimo caractere.
+- ctrl e depois del (Clear) deve limpar o campo inteiro (o script trata essa tecla).
+- As teclas de virgula, ponto, espaco (nomes como "mes 4") e divisao (que deve mandar /) precisam chegar ao script.
+- Sinal negativo: nao e necessario neste bloco.
+- O tempo do Enter (ate 22 chamadas a biblioteca e cerca de 190 gravacoes) e o desenho das linhas com quatro campos nao foram medidos no aparelho.
+- Confira tudo isso no aparelho antes da prova (secao 7).
+
+==================================================
+5. RESULTADO
+==================================================
+
+Depois do Enter, se tudo estiver certo, o script vai para a tela Resultado e mostra a faixa verde "Calculado. Listas cv_* gravadas."
+
+Tela Resultado, modo 1:
+- Cabecalho: N, RBV (soma dos precos sem desconto) e "R$ mil base".
+- Colunas: TOTAL (soma dos meses 1 a N, R$ mil da moeda da base) e % (TOTAL da linha dividido pelo TOTAL depois de impostos, duas casas).
+- "Ll nome": receita bruta do lote l, soma das suas parcelas (preco com desconto). Positiva.
+- "Preparo": preparo da comercializacao. Negativo.
+- "pp&m": pp&m geral mais a pp&m de todos os lotes. Negativa.
+- "Corretagem": soma das corretagens dos lotes. Negativa.
+- "Fluxo das vendas": receitas mais preparo, pp&m e corretagem, sem impostos.
+- "Impostos": negativos.
+- "Depois de impostos": receita de vendas depois de impostos. 100.00%.
+
+Tela Resultado, modo 2:
+- Cabecalho: N, ROL (soma da ROL) e "R$ mil base".
+- Forma 2: uma linha "ROL parcela p" por parcela.
+- "Depois de impostos": a propria ROL. 100.00%.
+
+Planilha "quadro" (Lists & Spreadsheet, mesmo problema), colunas ligadas as listas, valores em R$ mil da moeda da base:
+- A ci_meses: meses 1 a N (do Bloco 2). Coluna "mes ref" do quadro da prova.
+- B cv_prep_col: preparo, negativo. Coluna "iv. preparo" do Caso 6 (Resolucao Completa, p. 103). O quadro 3 de 2021 nao tem essa coluna (fica zero).
+- C cv_ppm_tot: pp&m geral mais pp&m dos lotes, negativa. Coluna "pp&m" do quadro 3 de 2021 (Prova 2, p. 8). No Caso 6 a pp&m vem separada por lote (vii e ix): ver planilha "detalhe".
+- D a G cv_rlote_1 a cv_rlote_4: receita bruta de cada lote (soma das parcelas), positiva. Colunas de receita de cada venda: "entrada/repasse" e "venda ao investidor" (Prova 2 de 2021, p. 8); "entrada/repasse" e "vendas nas chaves" (Prova Substitutiva de 2021, p. 6). Se a coluna da prova juntar dois lotes, some as colunas deles. Lote nao usado = zero.
+- H cv_cor_tot: soma das corretagens, negativa. Coluna "corretagem".
+- I cv_imp_col: impostos, negativos. Coluna "impostos" (Caso 6, xii).
+- J cv_rec_liq: receita de vendas depois de impostos. Coluna "fluxo das vendas depois de impostos" do Caso 6 e "receita de vendas - contas conexas" do quadro 3 de 2021. No modo 2, e a ROL. E a entrada do Bloco 5: o nome nao muda.
+- K cv_q_rotulos, L cv_q_totais, M cv_q_perc: 9 linhas: preparo, pp&m, L1 a L4 (com o nome; "-" se o lote nao existe), corretagem, impostos, depois de impostos. L e a linha TOTAL do quadro; M e a linha %, em % (81.3953 = 81,40%).
+
+Diferenca em relacao ao quadro da prova: la, TOTAL e % sao linhas acima dos meses. Aqui ficam nas colunas K, L e M.
+No quadro da prova, negativos costumam vir entre parenteses: (840) = -840.
+A coluna "unidades vendidas" do quadro 3 de 2021 nao e calculada: escreva a mao.
+A coluna "fluxo das vendas" do Caso 6 nao esta na pagina "quadro": e a linha "Fluxo das vendas" da tela Resultado e a lista cv_fluxo.
+No modo 2, as colunas B a I ficam zeradas.
+
+Planilha "detalhe" (ainda nao montada). Enquanto isso, digite o nome da lista na Calculator do mesmo problema:
+- cv_ppmg_col: pp&m geral.
+- cv_rec_l_p: parcela p do lote l (ex.: cv_rec_1_1 = entrada do lancamento; cv_rec_1_2 = repasse do lancamento, no Caso 6).
+- cv_ppm_col_l: pp&m do lote l. cv_cor_col_l: corretagem do lote l.
+- cv_receita: soma das receitas dos lotes. cv_fluxo: fluxo das vendas.
+- cv_rol_col_p: parcela p da ROL (modo 2, forma 2).
+- cv_rotulos, cv_totais, cv_perc: 33 linhas de TOTAL e % de todas essas colunas.
+- cv_preco_l: preco do lote l com desconto. cv_rbv: RBV.
+
+O script tambem grava as entradas usadas (cv_modo, cv_imp_pct, cv_nome_l, cv_pct_l_p ...).
+
+==================================================
+6. MENSAGENS
+==================================================
+
+Faixa vermelha = nada foi calculado nem gravado (exceto "Nao gravou"). A tela vai para o campo com problema. A faixa some quando voce digita.
+Nas mensagens, "Lote l", "Lote l P1", "pp&m do lote l", "Corretagem do lote l", "ROL P1", "Preparo", "pp&m geral" e "Impostos" dizem de qual item e a falha.
+
+Bloco 2 e modo:
+"Calcule o Bloco 2 antes (ci_qtd_periodos, ci_meses)"
+- O Bloco 2 nao foi calculado neste problema, ou o N e ci_meses nao batem. Calcule o Bloco 2 e volte.
+"Modo deve ser 1 ou 2"
+"Forma deve ser 1 (mes a mes) ou 2 (total e parcelas)"
+- Corrija o campo na tela Geral.
+
+ROL (modo 2):
+"ROL: valor invalido na lista"
+- Algum elemento nao e numero (letra, virgula dobrada, virgula no fim).
+"ROL: A valores para N = B"
+- A lista tem A valores e precisa de B. Complete com 0 os meses sem receita, ou confira o N do Bloco 2.
+"Total da ROL: falta valor ou valor invalido" / "Total da ROL deve ser > 0"
+"Parc. da ROL deve ser inteiro de 1 a 3"
+"ROL: % das parcelas somam X%"
+- As parcelas da ROL nao somam 1. Se der 2200% ou parecido, voce digitou em % (22) em vez de decimal (0.22).
+
+Geral (modo 1):
+"Impostos: falta valor ou valor invalido"
+"Impostos: em decimal, ex. 0.04 para 4%"
+- Voce digitou 4 (ou 1 ou mais). Digite 0.04.
+"Impostos: deve ser >= 0"
+"Lotes deve ser inteiro de 1 a 4"
+"Preco tot.: vazio ou valor > 0"
+- Valor negativo ou conta invalida. Deixe vazio ou corrija.
+"Unid.: vazio ou inteiro > 0"
+- Valor negativo, com decimal ou conta invalida. Deixe vazio ou corrija.
+
+Preparo e pp&m:
+"Preparo: total deve ser >= 0"
+"pp&m geral: tipo deve ser 0, 1 ou 2" (ou "pp&m do lote l: ...")
+"pp&m geral: falta valor ou valor invalido"
+"pp&m geral: valor deve ser > 0"
+- Tipo 1 com valor zero ou negativo.
+"pp&m geral: em decimal, ex. 0.04 para 4%" / "pp&m geral: deve ser > 0"
+- Tipo 2: digite o % da RBV em decimal (0.045), maior que 0 e menor que 1.
+
+Lote:
+"Lote l: forma deve ser 1, 2 ou 3"
+"Lote l: Parc. deve ser inteiro de 1 a 3"
+"Lote l valor: falta valor ou valor invalido"
+"Lote l: valor deve ser > 0" (forma 1)
+"Lote l: unidades, inteiro > 0" (forma 2)
+"Lote l preco unit.: falta valor ou valor invalido" / "Lote l: preco unit. deve ser > 0"
+"Lote l % das unidades: em decimal, ex. 0.04 para 4%" / "...: deve ser > 0" (forma 3)
+"Lote l: forma 3 exige Preco tot."
+- Preencha Preco tot. na tela Geral.
+"Lote l: desconto invalido"
+"Lote l desconto: em decimal, ex. 0.04 para 4%" / "Lote l desconto: deve ser >= 0"
+"Lote l: Corr. deve ser 1 (paga) ou 0 (nao paga)"
+"Lote l corretagem: falta valor ou valor invalido"
+"Lote l corretagem: em decimal, ex. 0.04 para 4%" / "Lote l corretagem: deve ser > 0"
+"Lote l: % das parcelas somam X%"
+- As parcelas do lote nao somam 1 (100%).
+"Lote l Pp %: falta valor ou valor invalido" / "...: em decimal, ex. 0.04 para 4%" / "...: deve ser > 0"
+- Corrija o % da parcela p. Na ROL, a mensagem comeca com "ROL Pp %".
+"Lotes na forma 3: % das unidades somam X%"
+- Os lotes na forma 3 tem de somar 1 (100%). Por isso a forma 3 nao se mistura com as formas 1 e 2: se a prova misturar, use a forma 1 com a conta no Valor (ex.: 0.7*42000).
+"Lotes na forma 2: A unidades; Unid. = B"
+- A soma das unidades dos lotes nao bate com Unid. Corrija ou deixe Unid. vazio.
+
+Distribuicao de qualquer item (o inicio da mensagem diz qual):
+"...: modo deve ser 1, 2 ou 3"
+"...: arred. precisa de 3 numeros"
+"...: metodo deve ser 0, 1, 2 ou 3"
+"...: multiplo deve ser > 0"
+"...: ajuste deve ser 1 (sim) ou 0 (nao)"
+- Corrija o campo Arred. ou Arr. do item. Vazio vale 1,1,1.
+"...: mes invalido na lista"
+- Algum elemento de Meses nao e numero.
+"...: falta pelo menos um mes"
+"...: mes X fora de 1 a N = B"
+- Mes zero, negativo, com decimal ou maior que N. Pode ser intervalo digitado com hifen. Corrija os meses ou aumente o N no Bloco 2.
+"...: mes X repetido"
+"...: parametro invalido"
+- Algum elemento de Param. nao e numero.
+"...: A parametros para B meses"
+- A quantidade de percentuais ou valores e diferente da quantidade de meses. Inclui Param. vazio nos modos 2 e 3.
+"...: soma dos percentuais = X%"
+- No modo 2, os percentuais nao somam 1. Se der 400% ou 10000%, voce digitou em % (4) em vez de decimal (0.04).
+"...: total - soma dos valores = X"
+- No modo 3, a soma dos valores nao fecha com o total do item (por exemplo, % da parcela vezes preco do lote). X e quanto falta (positivo) ou sobra (negativo).
+"...: erro no total"
+- O total do item nao pode ser calculado. Confira o preco e os percentuais.
+
+Calculo:
+"Erro no calculo da RBV" / "Lote l: erro no preco"
+- A calculadora nao conseguiu calcular o preco. Confira Valor, Unit., Desc. e Preco tot.
+"...: erro no ci_dist, codigo X" / "Erro no cv_imp, codigo X"
+- A biblioteca nao respondeu. Causa provavel: pcc3412 fora da MyLib, sem ci_dist ou cv_imp, ou bibliotecas nao atualizadas. Confira e atualize as bibliotecas.
+
+Depois do calculo:
+"Nao gravou (k): nomes"
+- O calculo foi feito, mas k listas nao foram gravadas (mostra ate 6 nomes). A planilha pode estar com valores antigos nessas colunas. Anote e calcule de novo.
+Faixa laranja "Calculado e gravado; TOTAL depois de impostos = 0: % = 0"
+- Tudo foi gravado, mas o TOTAL depois de impostos deu zero, entao os % ficam 0. Confira as entradas.
+Faixa verde "Calculado. Listas cv_* gravadas."
+- Tudo certo. Confira o Resultado e a planilha.
+"ERRO Lua: ..."
+- Erro interno do script. Tire uma foto da tela e, no computador, veja o Console do Script Editor.
+
+==================================================
+7. CONFERENCIA RAPIDA (T2 da bateria, Prova 2 de 2021, item a, p. 4 e 5)
+==================================================
+
+Valores calculados pela regra da estrutura, sem gabarito oficial.
+
+Bloco 2: qualquer calculo com Periodos N = 18. O Bloco 4 so le o N e os meses.
+Exemplo curto: Itens 1; Nome teste; Total 1000; Modo 1; Meses 1; Arred. 1,1,1. Enter.
+
+Teste de erro primeiro: no Bloco 4, tela Geral, Modo 1, Impostos 4. Enter.
+Deve aparecer, em vermelho, "Impostos: em decimal, ex. 0.04 para 4%", com o foco em Impostos.
+
+Agora digite:
+Geral: Modo 1; Impostos 0.04; Arr. imp. 1,1,1; Lotes 2; Preco tot. vazio; Unid. 100.
+Preparo e pp&m geral: Prep. 0; pp&m 2; Valor 0.045; Modo 1; Arr. 1,1,1; Meses 4.
+Lote 1: Nome mes 4; Forma 2; Parc. 2; Valor 50; Unit. 450; Desc. 0; pp&m 0;
+Corr. 1; Pct 0.04; Modo 1; Arr. 1,1,1; Meses 4.
+Lote 1 - parcelas: P1 % 0.3; Modo 1; Arred. 1,1,1; Meses 4.
+P2 % 0.7; Modo 1; Arred. 1,1,1; Meses 18.
+Lote 2: Nome mes 18; Forma 2; Parc. 1; Valor 50; Unit. 450; Desc. 0; pp&m 0;
+Corr. 1; Pct 0.04; Modo 1; Arr. 1,1,1; Meses 18.
+Lote 2 - parcelas: P1 % 1; Modo 1; Arred. 1,1,1; Meses 18.
+
+Enter.
+
+Esperado na tela Resultado (faixa verde), R$ mil da moeda da base:
+N = 18   RBV = 45000
+L1 mes 4: 22500; 57.14%
+L2 mes 18: 22500; 57.14%
+Preparo: 0; 0.00%
+pp&m: -2025; -5.14%
+Corretagem: -1800; -4.57%
+Fluxo das vendas: 41175; 104.57%
+Impostos: -1800; -4.57%
+Depois de impostos: 39375; 100.00%
+
+Esperado na planilha "quadro" (18 linhas; meses nao citados = 0):
+- mes 4: C -2025; D 6750; H -900; I -270; J 3555.
+- mes 18: D 15750; E 22500; H -900; I -1530; J 35820.
+
+Na Calculator: cv_rbv deve dar 45000.
+
+==================================================
+8. CUIDADOS NA PROVA
+==================================================
+
+- N curto demais: o N do Bloco 2 tem de ir ate o ultimo recebimento (repasse) e o ultimo pagamento do ciclo. Senao aparece "mes X fora de 1 a N".
+- Depois de mudar o Bloco 2, tecle Enter de novo no Bloco 4, e depois calcule o Bloco 5.
+- Percentual em % em vez de decimal: digite 0.04, nunca 4. Vale para impostos, desconto, corretagem, pp&m tipo 2, % das unidades, % das parcelas e percentuais por mes.
+- Decimal com virgula: 0,04 vira dois elementos (0 e 04). Use ponto.
+- Intervalo de meses: 6-9 nao funciona. Digite 6,7,8,9.
+- Valores com sinal: digite positivo. O programa poe o sinal.
+- Campos guardam o calculo anterior, inclusive os apagados. Confira Lotes, Parc. e os tipos (Prep., pp&m, Corr.) antes de conferir o resto.
+- Arredondamento: confira no enunciado ou na resolucao se o item usa multiplo 10. No Caso 6, entrada e corretagem usam 1,10,1 (1110 e 340); a pp&m da entrega tambem (160 e 150).
+- Base de cada conta:
+  corretagem = % do preco do lote com desconto;
+  pp&m tipo 2 = % da RBV, sem desconto. Se a prova indicar outra base, calcule o valor a mao e use o tipo 1;
+  impostos = % da receita recebida no mes, sem descontar pp&m nem corretagem, pagos na curva da receita.
+- Meses da corretagem: no Caso 6, os meses da entrada; nas provas de 2021, o mes da venda.
+- Forma 3 dos lotes: todos os lotes na forma 3 tem de somar 100%. Para misturar formas, use a forma 1 com a conta no Valor.
+- Modo 2: a ROL ja esta liquida de impostos, pp&m e corretagem. Nao ha campo de impostos.
+- % do fluxo das vendas e dos impostos: o programa da 104,65% e -4,65% no Caso 6; a resolucao mostra 104,66% e -4,66% (Resolucao Completa, p. 103). Os TOTAL sao iguais.
+- Faixa vermelha: nada foi gravado. A planilha continua com o calculo anterior.
+- A coluna "unidades vendidas" do quadro 3 de 2021 nao e calculada.
+- Nada foi testado no aparelho ainda: faca a conferencia da secao 7 no aparelho antes da prova.
