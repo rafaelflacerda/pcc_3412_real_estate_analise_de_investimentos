@@ -499,3 +499,36 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 3: script Lua" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 3, etapa 3: bateria de testes
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/03_bloco_financiamento_producao/03_bloco_financiamento_producao_testes.md` (605 linhas).
+
+Decisões:
+- Um cartão por caso da estrutura (T1, T2, T3, T4 e variante do T4), mais o cartão extra do modo 4 com item em valores, aprovado antes.
+- Cada cartão diz o que calcular antes no Bloco 2, com todos os campos: T1 com o item fictício (N = 21); T2 com os itens do T1 do Bloco 2; T3 com o T4 do Bloco 2; T4, variante e extra com o T3 do Bloco 2.
+- Lacuna da estrutura no T2, resolvida pelo usuário: o T1 do Bloco 2 tem N = 17, mas o T2 do Bloco 3 precisa de N = 19 (liberações até o mês 18, pagamento no mês 19). O Bloco 2 é recalculado com os mesmos itens e N = 19, meses 18 e 19 zerados. O cartão explica: o financiamento vai além das contas da implantação, e o N tem de cobrir o prazo inteiro, até o pagamento. Com isso, o total da estrutura fecha (−30.160 − 676 = −30.836). A estrutura não mudou.
+- Cartão extra (parâmetros aprovados pelo usuário): item 1 do T3 do Bloco 2 (valores 10100, 1200, 1200, 1200; total 13700), financiamento 13700, defasagem 0, modo 4, `fp_arr` {1, 1, 1}, TR 3, juros 12, Ipca 4,2, pagamento no mês 5, contrato vazio.
+- Campos com padrão (Arred. lib, Arr. contas, Conv.) digitados nos cartões, para não depender do teste anterior.
+- Comandos da Calculator em blocos próprios, sem texto na mesma linha (lição do Teste 3 da etapa 1).
+- Esperados gerados por simulação do algoritmo da estrutura (Python, 40 dígitos, fora do projeto); as tabelas mês a mês foram inseridas no cartão pelo próprio script, sem transcrição à mão. T1 a T4 conferem com a estrutura. Fora os casos exatos do cartão extra, a menor folga até um inteiro antes de `ceiling` ou `iPart` é 0,0005.
+- Os % de T2 a T4 e todo o cartão extra saem das regras da estrutura, sem gabarito; o cartão diz isso.
+
+Resultados informados pelo usuário — Student Software: todos os testes deram certo (T1, T2, T3, T4, variante do T4 e cartão extra). No cartão extra, o primeiro relato foi de diferença; o usuário refez o passo a passo e informou que o erro tinha sido dele, e que o resultado bateu.
+- Modo 4 com item em valores: liberações 10100, 1200, 1200, 1200, sem resíduo antes do arredondamento para cima, com os percentuais mandados ao `math.eval` como texto `valor/total`. **Candidato a regra.**
+- Modo 4 com item percentual (T2, T3) e origem 2 com modo 1 (variante do T4): iguais ao esperado.
+- `var.store` de texto (`"-"`) numa variável que antes tinha número (`fp_mes_contrato`): aceito. **Candidato a regra.**
+- Coluna ligada encolhe de 21 para 19 linhas quando o Lua regrava as listas (T1 → T2).
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Retorno do `var.recall` para variável inexistente (validação "Bloco 2 calculado" sem o Bloco 2): nenhum cartão tem esse caso.
+- Tudo no aparelho: teclas, dois scripts no mesmo problema, tempo das sete chamadas à biblioteca e layout das três telas.
+
+Pendências:
+- Rodar a bateria no aparelho e anotar na tabela de resultados do cartão.
+- Atualizar `.claude/rules/` com os candidatos a regra das etapas 1 a 3 do Bloco 3 (usuário).
+
+Commit: "Bloco 3: bateria de testes" (hash no `git log`; o registro entra no próprio commit).
