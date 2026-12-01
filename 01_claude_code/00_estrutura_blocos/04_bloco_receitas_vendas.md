@@ -186,6 +186,8 @@ Distribuição (`_modo`): 1 = igual, 2 = percentual, 3 = valores por período, c
 | `cv_rlote_l` | lista | receita bruta do lote l: soma das parcelas do lote, mês a mês (positiva) |
 | `cv_ppm_col_l` | lista | coluna da pp&m do lote l (negativa) |
 | `cv_cor_col_l` | lista | coluna da corretagem do lote l (negativa) |
+| `cv_ppm_tot` | lista | pp&m total, mês a mês: pp&m geral + pp&m de todos os lotes (negativa) |
+| `cv_cor_tot` | lista | corretagem total, mês a mês: soma das corretagens dos lotes (negativa) |
 | `cv_receita` | lista | soma das parcelas de todos os lotes, mês a mês |
 | `cv_fluxo` | lista | fluxo das vendas (receitas + contas conexas, sem impostos) |
 | `cv_imp_col` | lista | impostos (negativa) |

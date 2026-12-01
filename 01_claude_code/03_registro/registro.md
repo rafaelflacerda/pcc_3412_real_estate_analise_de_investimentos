@@ -614,3 +614,46 @@ Pendências:
 - Teste no aparelho.
 
 Commit: "Bloco 4: funcoes TI-Basic" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 4, etapa 2: script Lua
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/04_bloco_receitas_vendas/04_bloco_receitas_vendas.lua` (1.399 linhas, ASCII, conferido pelo hook);
+- alterado `01_claude_code/00_estrutura_blocos/04_bloco_receitas_vendas.md` (2 linhas novas em Saídas: `cv_ppm_tot` e `cv_cor_tot`), com autorização do usuário.
+
+Decisões (aprovadas pelo usuário antes de programar):
+- Telas: Geral; modo 1: Preparo e pp&m geral, Lote l e Lote l - parcelas (só os lotes até "Lotes"); modo 2, forma 2: ROL - parcelas; Resultado. Item distribuído em duas linhas: [valor ou % | Modo | Arred.] e [Meses | Param.]. Título com o nome da tela e "k/T". Campos que não se aplicam ficam apagados e a Tab os pula.
+- Padrões (campo vazio): Arred. e Arr. imp. (1,1,1); Desc. (0); Prep. (0) = não tem; pp&m (0) = não tem; Corr. (0) = não paga; Preco tot. e Unid. opcionais, gravados como 0 quando vazios; Nome (lote l).
+- Validações: as 9 da estrutura, mais percentuais em decimal (valor > 1 recusado com "em decimal, ex. 0.04"), arredondamento (como no Bloco 3) e Bloco 2 calculado (`ci_qtd_periodos` e `ci_meses` com N elementos). Na primeira falha, nada é gravado e o foco vai ao campo.
+- Falha interrompida com `error({m, k})` e apanhada por `pcall`; o foco vai ao campo da chave `k`, procurado em todas as telas.
+- Preços, RBV e totais dos itens mandados ao `ci_dist` como texto, calculados pela TI; RBV e pp&m tipo 2 fechados depois de lidos todos os lotes. Item com um só mês: método 0.
+- Gravação: saídas primeiro (todas, com zeros nos não usados), depois entradas (só as usadas, como no Bloco 2).
+- Saídas novas pedidas pelo usuário: `cv_ppm_tot` e `cv_cor_tot` (na estrutura). Fora da estrutura, aprovadas: `cv_rotulos` (33 rótulos) e, para a página "quadro", `cv_q_rotulos`, `cv_q_totais` e `cv_q_perc` (9 elementos: preparo, pp&m, L1 a L4 com o nome, corretagem, impostos, depois de impostos).
+- Ordem de `cv_totais`/`cv_perc` (33): preparo, pp&m geral, lotes 1 a 4 (parcelas 1 a 3, receita, pp&m, corretagem), receita total, fluxo das vendas, impostos, ROL parcelas 1 a 3, depois de impostos.
+- Tela Resultado: N, RBV (ou soma da ROL) e moeda; TOTAL e % de cada lote (`cv_rlote_l`), preparo, pp&m, corretagem, fluxo das vendas, impostos e depois de impostos; até 10 linhas, sem a linha de teclas.
+- Planilha em duas páginas no problema 1 de `bloco_04.tns` (pedido do usuário): "quadro", na ordem do quadro 3 das provas de 2021 (A `ci_meses`, B `cv_prep_col`, C `cv_ppm_tot`, D a G `cv_rlote_1` a `cv_rlote_4`, H `cv_cor_tot`, I `cv_imp_col`, J `cv_rec_liq`, K a M `cv_q_*`); "detalhe", com as 37 colunas (A a AK).
+- `math.min` trocado por laço: não está na lista de `lua.md`.
+
+Resultados informados pelo usuário — Student Software ("tudo certo, tudo bateu"):
+- Set Script sem erro, com 1.399 linhas.
+- T1 (Caso 6, Bloco 2 com N = 19): tela Resultado igual ao esperado (29400, 12600, −840, −1470, −1890, 37800, −1680, 36120 e os %).
+- Página "quadro", colunas A a M: iguais ao esperado.
+- Nomes com três `_` gravados pelo `var.store` (faixa verde, sem "Nao gravou") e ligados na planilha, conforme o relato. **Candidato a regra** (com o teste da Calculator da entrada "antes da etapa 1").
+- Expressão em texto no argumento `tot` do `ci_dist` (`0.15*((29400)*(1-0))`): sem resíduo no T1. **Candidato a regra.**
+- `cv_imp` chamado pelo Lua com `math.eval`: impostos iguais ao esperado. **Candidato a regra.**
+- `error` com tabela, apanhado por `pcall`: não houve falha no T1, então este caminho não foi exercitado.
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Página "detalhe": começada pelo usuário, deixada para depois; o limite de 37 colunas numa planilha não foi confirmado.
+- Validações e caminho do `error`/`pcall` (nenhum caso com erro rodado).
+- Modo 2 (formas 2a e 2b), forma 2 e forma 3 de preço, pp&m tipo 2, desconto (T2 a T5).
+- Tudo no aparelho: layout das telas de 4 campos por linha, tempo das chamadas à biblioteca e das gravações.
+
+Pendências:
+- Terminar a página "detalhe" (usuário).
+- Etapa 3 (bateria de testes) do Bloco 4.
+- Teste no aparelho.
+
+Commit: "Bloco 4: script Lua" (hash no `git log`; o registro entra no próprio commit).
