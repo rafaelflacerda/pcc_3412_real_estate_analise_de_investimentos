@@ -458,3 +458,44 @@ Pendências:
 - Retomar a etapa 2 do Bloco 3: Set Script e primeiro cálculo do T1; depois, entrada da etapa 2 e commit "Bloco 3: script Lua".
 
 Commit: "Reorganiza 02_scripts_lua: uma pasta por bloco" (hash no `git log`; o registro entra no próprio commit).
+
+## 2026-12-01 — Bloco 3, etapa 2: script Lua
+
+Arquivos:
+- criado `01_claude_code/02_scripts_lua/03_bloco_financiamento_producao/03_bloco_financiamento_producao.lua` (851 linhas, ASCII, conferido pelo hook). Criado antes da reorganização das pastas e movido com `mv`; conteúdo sem mudança.
+
+Decisões (aprovadas pelo usuário antes de programar):
+- Telas no padrão dos Blocos 1 e 2, na ordem das perguntas da estrutura: tela 1 "Liberacoes" (Valor, Contrato, Origem, Meses ou Item e Defas. na mesma linha, Modo, Param.), tela 2 "Taxas e pagamento" (Arred. lib, TR, Juros, Ipca, Pagto mes, Arr. contas e Conv. na mesma linha) e tela 3 "Resultado". Campo vazio vale o padrão entre parênteses: Arred. lib (1,1,1), Arr. contas (1,1), Conv. (1).
+- Contrato opcional (decisão do usuário): vazio grava `fp_mes_contrato = "-"`; preenchido, inteiro de 0 a N.
+- Leitura do Bloco 2 por `var.recall` dentro de `pcall`; retorno que não é número ou tabela conta como "não calculado". Validação 1: `ci_qtd_periodos` inteiro ≥ 1 e `ci_soma` com N elementos; senão, faixa "Calcule o Bloco 2 antes" e nada é gravado.
+- Origem 2: exige `ci_mes_i`, `ci_modo_i` e `ci_total_i`; `ci_param_i` só quando o item está no modo 2 ou 3, para copiar item no modo 1 sem depender do `var.recall` de lista vazia.
+- Modo 4: item igual → `ci_dist` modo 1; item percentual → modo 2 com `ci_param_i`; item em valores → modo 2 com cada percentual em texto `valor/total`, para a TI fazer a divisão.
+- Validações na ordem dos campos: as 6 da estrutura, mais contrato, origem, modo 4 só com origem 2, arredondamentos (como Blocos 1 e 2), taxas > −100 e Conv. 0 ou 1. Na primeira falha, foco no campo e nada gravado.
+- Liberações = `0 - res[j]` sobre o retorno do `ci_dist`: nenhum `-0` e nenhum número com hífen passado ao `math.eval`.
+- Uma chamada ao `ci_dist` e seis ao `fp_col`; retornos conferidos (tabela com N números).
+- `fp_total_base`, `fp_totais` (6) e `fp_perc` (4, em %) somados no Lua, em vez do `math.eval` da estrutura (decisão do usuário).
+- Lista de textos `fp_rotulos` (6 rótulos), fora da estrutura, aprovada pelo usuário, como `ci_nomes` e `pa_rot_tat`.
+- Planilha: A `ci_meses`; B a I `fp_lib`, `fp_saldo`, `fp_juros`, `fp_pag`, `fp_mov_nom`, `fp_deflator`, `fp_mov_base`, `fp_total_base`; J `fp_rotulos`; K `fp_totais`; L `fp_perc`. TOTAL e % em colunas próprias, como no Bloco 2.
+- Tela Resultado: N, contrato e mês do pagamento; TOTAL das 6 colunas e % das 4 primeiras; linha de ajuda com a moeda (nominal ou moeda da base).
+- Correção do usuário na proposta: no T1, "Implant. + financ." = −1.725 (−1.000 do item fictício do Bloco 2 − 725), não −725.
+- Documento: `bloco_03.tns`, cópia de `bloco_02.tns`; script do Bloco 3 numa página nova do problema 1 (Insert > Page e depois Insert > Script Editor > Insert Script), sem colar sobre a página do Bloco 2, que tem o script dele.
+
+Resultados informados pelo usuário — Student Software:
+- Set Script sem erro.
+- T1 (Bloco 2 com o item fictício, N = 21): cálculo "tudo certo e de acordo com o esperado" (tela Resultado: 12700, −905, −12904, −1109, −725, −1725 e os %).
+- Dois scripts Lua no mesmo problema: o do Bloco 3 leu por `var.recall` as variáveis gravadas pelo script do Bloco 2 (`ci_qtd_periodos`, `ci_soma`), porque o T1 usou N = 21 e o total −1725. **Candidato a regra.**
+
+Resultados — aparelho: não testado.
+
+Hipóteses ainda não testadas:
+- Planilha do Bloco 3 ligada às listas `fp_*` (o usuário não relatou a montagem).
+- Retorno do `var.recall` para variável inexistente (validação "Bloco 2 calculado" sem o Bloco 2).
+- Origem 2 e modo 4 (T2, T3, variante do T4), inclusive item em valores com `valor/total` (cartão extra).
+- `var.store` de texto (`"-"`) numa variável que antes tinha número (`fp_mes_contrato`).
+- Tempo das sete chamadas à biblioteca no aparelho.
+
+Pendências:
+- Etapa 3 (bateria de testes) do Bloco 3.
+- Teste no aparelho.
+
+Commit: "Bloco 3: script Lua" (hash no `git log`; o registro entra no próprio commit).
